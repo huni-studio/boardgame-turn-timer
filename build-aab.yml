@@ -1,0 +1,82 @@
+# GitHub Actions — 서명된 Android App Bundle(.aab) 자동 빌드
+# 사용법: 저장소의 .github/workflows/build-aab.yml 로 이 파일을 복사한 뒤
+#         GitHub 웹 > Actions > "Build signed AAB" > Run workflow 실행
+# 필요한 GitHub Secrets (Settings > Secrets and variables > Actions):
+#   ANDROID_KEYSTORE_BASE64     업로드 키(.jks)를 base64 -w0 로 인코딩한 문자열
+#   ANDROID_KEYSTORE_PASSWORD   키스토어 비밀번호
+#   ANDROID_KEY_ALIAS           키 별칭 (예: upload)
+#   ANDROID_KEY_PASSWORD        키 비밀번호 (보통 키스토어와 동일)
+name: Build signed AAB
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "versionCode (정수, 업로드할 때마다 +1)"
+        required: false
+        default: ""
+      version_name:
+        description: "versionName (예: 1.0.0)"
+        required: false
+        default: ""
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Bundle Play Billing bridge (esbuild -> www/billing-cdv-bundle.js)
+        run: npm run build:bridge
+
+      - name: Add / sync Capacitor Android project
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+
+      - name: Configure release signing + version
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VERSION_CODE: ${{ inputs.version_code }}
+          VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/upload-key.jks
+          cat > android/key.properties <<EOF
+          storeFile=upload-key.jks
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyAlias=${ANDROID_KEY_ALIAS:-upload}
+          keyPassword=$ANDROID_KEY_PASSWORD
+          storeType=PKCS12
+          EOF
+          python3 scripts/patch-android-signing.py
+
+      - name: Build release AAB
+        run: cd android && ./gradlew bundleRelease --no-daemon
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: boardgame-turn-timer-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
