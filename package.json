@@ -1,0 +1,21 @@
+{
+  "name": "boardgame-turn-timer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "보드게임 턴 타이머 — Google Play 출시용 Capacitor 래퍼 (GitHub Actions 무료 빌드용)",
+  "scripts": {
+    "build:bridge": "esbuild capacitor/billing-cdv-adapter.js --bundle --format=iife --outfile=www/billing-cdv-bundle.js",
+    "cap:add": "cap add android",
+    "cap:sync": "cap sync android",
+    "aab:release": "cd android && ./gradlew bundleRelease --no-daemon"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1",
+    "capacitor-plugin-cdv-purchase": "13.20.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1",
+    "esbuild": "0.28.2"
+  }
+}

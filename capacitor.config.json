@@ -1,0 +1,9 @@
+{
+  "appId": "com.huni681.boardgametimer",
+  "appName": "보드게임 턴 타이머",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#071629"
+  }
+}
