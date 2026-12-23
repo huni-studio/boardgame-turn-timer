@@ -4,3 +4,4 @@ android/
 key.properties
 .DS_Store
 *.b64
+# 빌드 워크플로(.github/workflows/build-aab.yml)는 GitHub App workflows 권한이 없어 웹 UI로 추가
