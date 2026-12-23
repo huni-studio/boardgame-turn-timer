@@ -38,6 +38,7 @@ def main():
             "            storePassword keystoreProperties['storePassword']\n"
             "            keyAlias keystoreProperties['keyAlias']\n"
             "            keyPassword keystoreProperties['keyPassword']\n"
+            "            storeType keystoreProperties['storeType']\n"
             '        }\n'
             '    }\n'
         )
