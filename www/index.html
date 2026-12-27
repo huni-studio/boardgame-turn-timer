@@ -1342,10 +1342,10 @@ body.fanfare-on .toast { bottom: calc(154px + env(safe-area-inset-bottom)); }
         <div class="color-circle" id="colorCircle">
           <img class="cc-photo cc-photo-base cc-photo-circle" src="btn-3d-base.webp" width="512" height="512" alt="" aria-hidden="true" draggable="false" decoding="sync">
           <img class="cc-photo cc-photo-pressed cc-photo-circle" src="btn-3d-pressed.webp" width="512" height="512" alt="" aria-hidden="true" draggable="false" decoding="sync">
-          <img class="cc-photo cc-photo-base cc-photo-square" src="btn-3d-square-base.webp" width="512" height="512" alt="" aria-hidden="true" draggable="false" decoding="sync">
-          <img class="cc-photo cc-photo-pressed cc-photo-square" src="btn-3d-square-pressed.webp" width="512" height="512" alt="" aria-hidden="true" draggable="false" decoding="sync">
-          <img class="cc-photo cc-photo-base cc-photo-hex" src="btn-3d-hex-base.webp" width="512" height="512" alt="" aria-hidden="true" draggable="false" decoding="sync">
-          <img class="cc-photo cc-photo-pressed cc-photo-hex" src="btn-3d-hex-pressed.webp" width="512" height="512" alt="" aria-hidden="true" draggable="false" decoding="sync">
+          <img class="cc-photo cc-photo-base cc-photo-square" src="btn-3d-square-base.webp" width="768" height="768" alt="" aria-hidden="true" draggable="false" decoding="sync">
+          <img class="cc-photo cc-photo-pressed cc-photo-square" src="btn-3d-square-pressed.webp" width="768" height="768" alt="" aria-hidden="true" draggable="false" decoding="sync">
+          <img class="cc-photo cc-photo-base cc-photo-hex" src="btn-3d-hex-base.webp" width="768" height="768" alt="" aria-hidden="true" draggable="false" decoding="sync">
+          <img class="cc-photo cc-photo-pressed cc-photo-hex" src="btn-3d-hex-pressed.webp" width="768" height="768" alt="" aria-hidden="true" draggable="false" decoding="sync">
           <span class="cc-tint" aria-hidden="true"></span>
           <span class="cc-bezel" aria-hidden="true"></span>
           <span class="cc-dome" aria-hidden="true"></span>
@@ -1726,6 +1726,11 @@ let switchSfx = ls.get('bgt.sfx', 'wood');
 if (!['wood', 'chime', 'pop', 'arcade'].includes(switchSfx)) switchSfx = 'wood';
 let timerShape = ls.get('bgt.shape', 'circle');
 if (!['circle', 'square', 'hex'].includes(timerShape)) timerShape = 'circle';
+/* v1.1.2: 사각·육각 3D 베젤 외곽선을 그대로 오프셋(GAP 8 + stroke/2 6.5)한 프로그레스 링 기하.
+   실루엣 = 둥근 사각형(a=93, rc=48.82) / 둥근 육각형(생성 스크립트 make_v112_bezel_fix.py가 아트와 함께 계산). */
+const RING_SQUARE_P = 751.29;
+const RING_HEX_P = 663.76;
+const RING_HEX_D = 'M 120.00 12.50 L 121.88 12.54 L 123.75 12.67 L 125.61 12.88 L 127.47 13.17 L 129.31 13.55 L 131.14 14.01 L 132.95 14.55 L 134.73 15.17 L 136.49 15.88 L 138.22 16.67 L 139.92 17.53 L 141.59 18.45 L 143.24 19.35 L 144.87 20.25 L 146.49 21.13 L 148.10 22.01 L 149.69 22.89 L 151.27 23.75 L 152.84 24.62 L 154.41 25.47 L 155.96 26.32 L 157.51 27.17 L 159.05 28.01 L 160.58 28.86 L 162.11 29.69 L 163.64 30.53 L 165.16 31.37 L 166.68 32.20 L 168.21 33.03 L 169.73 33.87 L 171.25 34.70 L 172.78 35.54 L 174.31 36.38 L 175.84 37.22 L 177.38 38.06 L 178.92 38.91 L 180.47 39.76 L 182.03 40.61 L 183.59 41.47 L 185.17 42.33 L 186.76 43.20 L 188.36 44.08 L 189.97 44.96 L 191.60 45.86 L 193.24 46.76 L 194.90 47.67 L 196.58 48.59 L 198.28 49.52 L 199.97 50.49 L 201.60 51.53 L 203.18 52.64 L 204.71 53.82 L 206.17 55.07 L 207.57 56.37 L 208.91 57.74 L 210.18 59.17 L 211.39 60.65 L 212.53 62.18 L 213.59 63.77 L 214.58 65.39 L 215.50 67.07 L 216.33 68.78 L 217.09 70.53 L 217.78 72.31 L 218.37 74.13 L 218.89 75.97 L 219.32 77.84 L 219.67 79.73 L 219.93 81.64 L 220.11 83.56 L 220.19 85.50 L 220.20 87.44 L 220.20 89.37 L 220.20 91.27 L 220.20 93.15 L 220.20 95.02 L 220.20 96.87 L 220.20 98.70 L 220.20 100.52 L 220.20 102.33 L 220.20 104.13 L 220.20 105.92 L 220.20 107.70 L 220.20 109.47 L 220.20 111.23 L 220.20 112.99 L 220.20 114.75 L 220.20 116.50 L 220.20 118.25 L 220.20 120.00 L 220.20 121.75 L 220.20 123.50 L 220.20 125.25 L 220.20 127.01 L 220.20 128.77 L 220.20 130.53 L 220.20 132.30 L 220.20 134.08 L 220.20 135.87 L 220.20 137.67 L 220.20 139.48 L 220.20 141.30 L 220.20 143.13 L 220.20 144.98 L 220.20 146.85 L 220.20 148.73 L 220.20 150.63 L 220.20 152.56 L 220.19 154.50 L 220.11 156.44 L 219.93 158.36 L 219.67 160.27 L 219.32 162.16 L 218.89 164.03 L 218.37 165.87 L 217.78 167.69 L 217.09 169.47 L 216.33 171.22 L 215.50 172.93 L 214.58 174.61 L 213.59 176.23 L 212.53 177.82 L 211.39 179.35 L 210.18 180.83 L 208.91 182.26 L 207.57 183.63 L 206.17 184.93 L 204.71 186.18 L 203.18 187.36 L 201.60 188.47 L 199.97 189.51 L 198.28 190.48 L 196.58 191.41 L 194.90 192.33 L 193.24 193.24 L 191.60 194.14 L 189.97 195.04 L 188.36 195.92 L 186.76 196.80 L 185.17 197.67 L 183.59 198.53 L 182.03 199.39 L 180.47 200.24 L 178.92 201.09 L 177.38 201.94 L 175.84 202.78 L 174.31 203.62 L 172.78 204.46 L 171.25 205.30 L 169.73 206.13 L 168.21 206.97 L 166.68 207.80 L 165.16 208.63 L 163.64 209.47 L 162.11 210.31 L 160.58 211.14 L 159.05 211.99 L 157.51 212.83 L 155.96 213.68 L 154.41 214.53 L 152.84 215.38 L 151.27 216.25 L 149.69 217.11 L 148.10 217.99 L 146.49 218.87 L 144.87 219.75 L 143.24 220.65 L 141.59 221.55 L 139.92 222.47 L 138.22 223.33 L 136.49 224.12 L 134.73 224.83 L 132.95 225.45 L 131.14 225.99 L 129.31 226.45 L 127.47 226.83 L 125.61 227.12 L 123.75 227.33 L 121.88 227.46 L 120.00 227.50 L 118.12 227.46 L 116.25 227.33 L 114.39 227.12 L 112.53 226.83 L 110.69 226.45 L 108.86 225.99 L 107.05 225.45 L 105.27 224.83 L 103.51 224.12 L 101.78 223.33 L 100.08 222.47 L 98.41 221.55 L 96.76 220.65 L 95.13 219.75 L 93.51 218.87 L 91.90 217.99 L 90.31 217.11 L 88.73 216.25 L 87.16 215.38 L 85.59 214.53 L 84.04 213.68 L 82.49 212.83 L 80.95 211.99 L 79.42 211.14 L 77.89 210.31 L 76.36 209.47 L 74.84 208.63 L 73.32 207.80 L 71.79 206.97 L 70.27 206.13 L 68.75 205.30 L 67.22 204.46 L 65.69 203.62 L 64.16 202.78 L 62.62 201.94 L 61.08 201.09 L 59.53 200.24 L 57.97 199.39 L 56.41 198.53 L 54.83 197.67 L 53.24 196.80 L 51.64 195.92 L 50.03 195.04 L 48.40 194.14 L 46.76 193.24 L 45.10 192.33 L 43.42 191.41 L 41.72 190.48 L 40.03 189.51 L 38.40 188.47 L 36.82 187.36 L 35.29 186.18 L 33.83 184.93 L 32.43 183.63 L 31.09 182.26 L 29.82 180.83 L 28.61 179.35 L 27.47 177.82 L 26.41 176.23 L 25.42 174.61 L 24.50 172.93 L 23.67 171.22 L 22.91 169.47 L 22.22 167.69 L 21.63 165.87 L 21.11 164.03 L 20.68 162.16 L 20.33 160.27 L 20.07 158.36 L 19.89 156.44 L 19.81 154.50 L 19.80 152.56 L 19.80 150.63 L 19.80 148.73 L 19.80 146.85 L 19.80 144.98 L 19.80 143.13 L 19.80 141.30 L 19.80 139.48 L 19.80 137.67 L 19.80 135.87 L 19.80 134.08 L 19.80 132.30 L 19.80 130.53 L 19.80 128.77 L 19.80 127.01 L 19.80 125.25 L 19.80 123.50 L 19.80 121.75 L 19.80 120.00 L 19.80 118.25 L 19.80 116.50 L 19.80 114.75 L 19.80 112.99 L 19.80 111.23 L 19.80 109.47 L 19.80 107.70 L 19.80 105.92 L 19.80 104.13 L 19.80 102.33 L 19.80 100.52 L 19.80 98.70 L 19.80 96.87 L 19.80 95.02 L 19.80 93.15 L 19.80 91.27 L 19.80 89.37 L 19.80 87.44 L 19.81 85.50 L 19.89 83.56 L 20.07 81.64 L 20.33 79.73 L 20.68 77.84 L 21.11 75.97 L 21.63 74.13 L 22.22 72.31 L 22.91 70.53 L 23.67 68.78 L 24.50 67.07 L 25.42 65.39 L 26.41 63.77 L 27.47 62.18 L 28.61 60.65 L 29.82 59.17 L 31.09 57.74 L 32.43 56.37 L 33.83 55.07 L 35.29 53.82 L 36.82 52.64 L 38.40 51.53 L 40.03 50.49 L 41.72 49.52 L 43.42 48.59 L 45.10 47.67 L 46.76 46.76 L 48.40 45.86 L 50.03 44.96 L 51.64 44.08 L 53.24 43.20 L 54.83 42.33 L 56.41 41.47 L 57.97 40.61 L 59.53 39.76 L 61.08 38.91 L 62.62 38.06 L 64.16 37.22 L 65.69 36.38 L 67.22 35.54 L 68.75 34.70 L 70.27 33.87 L 71.79 33.03 L 73.32 32.20 L 74.84 31.37 L 76.36 30.53 L 77.89 29.69 L 79.42 28.86 L 80.95 28.01 L 82.49 27.17 L 84.04 26.32 L 85.59 25.47 L 87.16 24.62 L 88.73 23.75 L 90.31 22.89 L 91.90 22.01 L 93.51 21.13 L 95.13 20.25 L 96.76 19.35 L 98.41 18.45 L 100.08 17.53 L 101.78 16.67 L 103.51 15.88 L 105.27 15.17 L 107.05 14.55 L 108.86 14.01 L 110.69 13.55 L 112.53 13.17 L 114.39 12.88 L 116.25 12.67 L 118.12 12.54 Z';
 let volumeLevel = ls.get('bgt.vol', 'large');
 /* v1.1.0 저장값(보통/크게/페스타 최대) → v1.1.1(작게/중간/크게) 이전 */
 const VOL_LEGACY = { normal: 'small', loud: 'mid', festival: 'large' };
@@ -2375,15 +2380,15 @@ function updatePlayUI() {
     const strokeCol = (remaining <= 5 && !onlyOne) ? '#FF4D4F' : '#2EF2C9';
     if (timerShape === 'square') {
       ringSvg.classList.remove('rot');
-      const P = 824;
-      ringSvg.innerHTML = `<rect class="ring-bg" x="12" y="12" width="216" height="216" rx="48"></rect>
-        <rect class="ring-fg" x="12" y="12" width="216" height="216" rx="48" style="stroke:${strokeCol};stroke-dasharray:${P};stroke-dashoffset:${P * (1 - pct / 100)}"></rect>`;
+      const P = RING_SQUARE_P;
+      ringSvg.innerHTML = `<rect class="ring-bg" x="12.5" y="12.5" width="215" height="215" rx="63.32"></rect>
+        <rect class="ring-fg" x="12.5" y="12.5" width="215" height="215" rx="63.32" style="stroke:${strokeCol};stroke-dasharray:${P};stroke-dashoffset:${P * (1 - pct / 100)}"></rect>`;
     } else if (timerShape === 'hex') {
       ringSvg.classList.remove('rot');
-      const P = 640;
-      const pts = '120,8 220,64 220,176 120,232 20,176 20,64';
-      ringSvg.innerHTML = `<polygon class="ring-bg" points="${pts}"></polygon>
-        <polygon class="ring-fg" points="${pts}" style="stroke:${strokeCol};stroke-dasharray:${P};stroke-dashoffset:${P * (1 - pct / 100)}"></polygon>`;
+      const P = RING_HEX_P;
+      const d = RING_HEX_D;
+      ringSvg.innerHTML = `<path class="ring-bg" d="${d}"></path>
+        <path class="ring-fg" d="${d}" style="stroke:${strokeCol};stroke-dasharray:${P};stroke-dashoffset:${P * (1 - pct / 100)}"></path>`;
     } else {
       ringSvg.classList.add('rot');
       const C = 2 * Math.PI * 108;
