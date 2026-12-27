@@ -601,12 +601,21 @@ body.no-scroll .app { overflow: hidden; }
   -webkit-mask-position: center; mask-position: center;
   pointer-events: none; opacity: 1;
 }
+/* v1.1.1: square/hex also use real 3D artwork — each shape has its own tint silhouette */
+.color-circle.shape-square .cc-tint { -webkit-mask-image: url(btn-3d-square-base-mask.png); mask-image: url(btn-3d-square-base-mask.png); }
+.color-circle.shape-hex .cc-tint { -webkit-mask-image: url(btn-3d-hex-base-mask.png); mask-image: url(btn-3d-hex-base-mask.png); }
 .color-circle.tint-off .cc-tint { opacity: 0; }
 /* pressed: instant swap to the pressed artwork (and its silhouette for the tint mask) */
 .tap-zone:active .cc-photo-base, .color-circle.btn-pressed .cc-photo-base { opacity: 0; visibility: hidden; }
 .tap-zone:active .cc-photo-pressed, .color-circle.btn-pressed .cc-photo-pressed { opacity: 1; visibility: visible; }
 .tap-zone:active .cc-tint, .color-circle.btn-pressed .cc-tint {
   -webkit-mask-image: url(btn-3d-pressed-mask.png); mask-image: url(btn-3d-pressed-mask.png);
+}
+.tap-zone:active .color-circle.shape-square .cc-tint, .color-circle.shape-square.btn-pressed .cc-tint {
+  -webkit-mask-image: url(btn-3d-square-pressed-mask.png); mask-image: url(btn-3d-square-pressed-mask.png);
+}
+.tap-zone:active .color-circle.shape-hex .cc-tint, .color-circle.shape-hex.btn-pressed .cc-tint {
+  -webkit-mask-image: url(btn-3d-hex-pressed-mask.png); mask-image: url(btn-3d-hex-pressed-mask.png);
 }
 /* the number is engraved on the dome: subtle perspective on the face, sinks a touch when pressed */
 .color-circle:not(.shape-square):not(.shape-hex) .big-num {
@@ -618,19 +627,23 @@ body.no-scroll .app { overflow: hidden; }
 .color-circle.btn-pressed:not(.shape-square):not(.shape-hex) .big-num {
   transform: perspective(520px) rotateX(7deg) translateY(2px) scale(.96);
 }
-/* pressed artwork already shows the sunken dome -> only a slight sink + shadow drop */
-.tap-zone:active .color-circle:not(.shape-square):not(.shape-hex),
-.color-circle.btn-pressed:not(.shape-square):not(.shape-hex) {
+/* pressed artwork already shows the sunken dome -> only a slight sink + shadow drop (circle · square · hex) */
+.tap-zone:active .color-circle,
+.color-circle.btn-pressed {
   transform: scale(.985);
   filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .58));
 }
 /* time over: darken the dome (danger look) */
 .color-circle.timeover .cc-photo { filter: brightness(.72) saturate(1.08); }
-/* circle uses the photo button; square/hex keep the CSS 3D bezel */
-.color-circle:not(.shape-square):not(.shape-hex) .cc-bezel,
-.color-circle:not(.shape-square):not(.shape-hex) .cc-dome { display: none; }
-.color-circle.shape-square .cc-photo, .color-circle.shape-square .cc-tint,
-.color-circle.shape-hex .cc-photo, .color-circle.shape-hex .cc-tint { display: none; }
+/* v1.1.1: circle · square · hex all use real 3D photo artwork (CSS bezel/dome fallback hidden) */
+.color-circle .cc-bezel, .color-circle .cc-dome { display: none; }
+.color-circle .cc-photo-square, .color-circle .cc-photo-hex { display: none; }
+.color-circle.shape-square .cc-photo-circle, .color-circle.shape-square .cc-photo-hex { display: none; }
+.color-circle.shape-hex .cc-photo-circle, .color-circle.shape-hex .cc-photo-square { display: none; }
+.color-circle.shape-square .cc-photo-square { display: block; }
+.color-circle.shape-hex .cc-photo-hex { display: block; }
+/* hex artwork sits inside the hex progress ring like the circle sits inside its ring */
+.color-circle.shape-hex { --photo-w: calc(var(--btn-w) * 0.90); }
 
 /* ===== Paywall modal (3단계 요금제) ===== */
 .paywall {
@@ -1122,31 +1135,73 @@ body {
   user-select: none;
   -webkit-user-select: none;
 }
-/* 상단 플레이어 칩 = 완주/제외 토글 버튼 */
-.p-chip { appearance: none; border: 0; cursor: pointer; font-family: inherit; }
-.p-chip .chip-tag {
-  display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 999px;
-  font-size: 10px; font-weight: 900; letter-spacing: -.01em;
-  background: rgba(250, 204, 21, .22); color: #FDE68A; vertical-align: 1px;
+/* 상단 플레이어 칩 = 완주/제외 토글 버튼 (v1.1.1: 이름 + 상태 표시 두 줄) */
+.p-chip {
+  appearance: none; border: 0; cursor: pointer; font-family: inherit;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px; line-height: 1.12; padding: 5px 4px 4px;
 }
+.p-chip .chip-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-chip .chip-mark { display: inline-flex; align-items: center; gap: 2px; font-size: 10px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; color: inherit; opacity: .5; }
+.p-chip .chip-x { font-size: 11px; font-weight: 800; line-height: 1; }
+.p-chip.active .chip-mark { opacity: .85; }
+.p-chip .chip-tag {
+  display: inline-block; padding: 1px 4px; border-radius: 999px;
+  font-size: 9.5px; font-weight: 900; letter-spacing: -.01em; line-height: 1.15;
+  background: rgba(250, 204, 21, .22); color: #FDE68A;
+}
+.p-chip .chip-ret { font-size: 11px; font-weight: 900; color: #FDE68A; line-height: 1; }
 .p-chip.out {
-  opacity: .42;
-  text-decoration: line-through;
-  text-decoration-thickness: 2px;
-  text-decoration-color: rgba(255, 255, 255, .75);
+  opacity: .5;
   box-shadow: none;
   filter: grayscale(.35);
 }
-.p-chip.out .chip-tag { text-decoration: none; display: inline-block; }
+.p-chip.out .chip-name {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: rgba(255, 255, 255, .8);
+}
+/* v1.1.1 완주/제외 발견성: 칩 바 아래 한 줄 안내 */
+.chip-hint {
+  flex: 0 0 auto;
+  text-align: center;
+  padding: 5px 10px 4px;
+  font-size: 11.5px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2;
+  color: rgba(214, 235, 255, .62);
+}
+/* v1.1.1 우승 빵빠레 다시 듣기 (우승 화면에서만 표시) */
+.fanfare-row { flex: 0 0 auto; display: flex; justify-content: center; padding: 0 14px 10px; }
+.fanfare-row[hidden] { display: none; }
+.fanfare-again {
+  appearance: none; border: 1px solid rgba(250, 204, 21, .5);
+  border-radius: 999px; min-height: 40px; padding: 0 18px;
+  background: linear-gradient(180deg, #4A3F17 0%, #352D10 100%);
+  color: #FDE68A; font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 3px 0 #1B1708, 0 5px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.18);
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+.fanfare-again:active { transform: translateY(2px); box-shadow: 0 1px 0 #1B1708; }
+/* v1.1.1 설정 미리듣기: 🎺 빵빠레 테스트 버튼 */
+.fanfare-test {
+  appearance: none; border: 1px solid rgba(250, 204, 21, .5);
+  border-radius: 11px; min-height: 40px; padding: 0 14px;
+  background: linear-gradient(180deg, #4A3F17 0%, #352D10 100%);
+  color: #FDE68A; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  box-shadow: 0 3px 0 #1B1708, 0 5px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.18);
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+.fanfare-test:active { transform: translateY(2px); box-shadow: 0 1px 0 #1B1708; }
 /* 설정 화면 맨 아래 잘림 방지: 마지막 그룹이 푸터에 닿지 않도록 아래 여백 확보 */
 .setup-body { padding-bottom: 22px; scroll-padding-bottom: 18px; }
 @media (max-height: 900px) {
   .setup-body { padding-bottom: 20px; }
 }
-/* 효과음 볼륨 3단계(보통/크게/페스타 최대) */
-#volRow .sound-opt { font-size: 12.5px; }
+/* 효과음 볼륨 3단계(작게/중간/크게) */
+#volRow .sound-opt { font-size: 13.5px; }
 /* 토스트는 하단 조작 바 위로 (버튼 가림 방지) */
 .toast { bottom: calc(98px + env(safe-area-inset-bottom)); }
+/* v1.1.1: 우승 화면에서는 '빵빠레 다시 듣기' 버튼을 가리지 않도록 토스트를 더 위로 */
+body.fanfare-on .toast { bottom: calc(154px + env(safe-area-inset-bottom)); }
 /* 결제 잠금이 없는 미니앱·웹 미리보기에서는 인원 버튼의 무료/PRO 꼬리표 숨김 */
 .row-btns.free-mode .opt-sub { display: none; }
 .row-btns.free-mode .p-opt { padding: 4px 2px; font-size: 17px; }
@@ -1176,7 +1231,7 @@ body {
     </div>
     <div class="splash-foot">
       <div class="splash-badge">훈이 스튜디오</div>
-      <div class="splash-ver">HUNI STUDIO · v1.1.0</div>
+      <div class="splash-ver">HUNI STUDIO · v1.1.1</div>
     </div>
   </div>
 
@@ -1246,10 +1301,14 @@ body {
         <div style="margin-bottom:8px;">
           <div style="font-size:12px;font-weight:700;color:var(--quiet);margin-bottom:6px;">효과음 볼륨</div>
           <div class="row-btns c3" id="volRow">
-            <button type="button" class="sound-opt" data-vol="normal">보통</button>
-            <button type="button" class="sound-opt" data-vol="loud">크게</button>
-            <button type="button" class="sound-opt active" data-vol="festival">페스타 최대</button>
+            <button type="button" class="sound-opt" data-vol="small">작게</button>
+            <button type="button" class="sound-opt" data-vol="mid">중간</button>
+            <button type="button" class="sound-opt active" data-vol="large">크게</button>
           </div>
+        </div>
+        <div style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="font-size:12px;font-weight:700;color:var(--quiet);">우승 빵빠레 (미리듣기)</div>
+          <button type="button" class="fanfare-test" id="fanfareTestBtn">🎺 빵빠레</button>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div class="toggle-row" style="min-height:38px;background:var(--card2);border-radius:11px;padding:0 10px;">
@@ -1275,13 +1334,18 @@ body {
   <!-- Play Screen -->
   <div class="play" id="playScreen">
     <div class="top-bar" id="topBar"></div>
+    <div class="chip-hint" id="chipHint">이름 탭 = 완주/제외 (자동 스킵)</div>
     <div class="tap-zone" id="tapZone" role="button" aria-label="터치해서 턴 넘기기">
       <div class="turn-badge" id="turnBadge">P1 차례</div>
       <div class="circle-wrap">
         <svg class="ring-svg" id="ringSvg" viewBox="0 0 240 240" aria-hidden="true"></svg>
         <div class="color-circle" id="colorCircle">
-          <img class="cc-photo cc-photo-base" src="btn-3d-base.webp" width="512" height="512" alt="" aria-hidden="true" draggable="false" decoding="sync">
-          <img class="cc-photo cc-photo-pressed" src="btn-3d-pressed.webp" width="512" height="512" alt="" aria-hidden="true" draggable="false" decoding="sync">
+          <img class="cc-photo cc-photo-base cc-photo-circle" src="btn-3d-base.webp" width="512" height="512" alt="" aria-hidden="true" draggable="false" decoding="sync">
+          <img class="cc-photo cc-photo-pressed cc-photo-circle" src="btn-3d-pressed.webp" width="512" height="512" alt="" aria-hidden="true" draggable="false" decoding="sync">
+          <img class="cc-photo cc-photo-base cc-photo-square" src="btn-3d-square-base.webp" width="512" height="512" alt="" aria-hidden="true" draggable="false" decoding="sync">
+          <img class="cc-photo cc-photo-pressed cc-photo-square" src="btn-3d-square-pressed.webp" width="512" height="512" alt="" aria-hidden="true" draggable="false" decoding="sync">
+          <img class="cc-photo cc-photo-base cc-photo-hex" src="btn-3d-hex-base.webp" width="512" height="512" alt="" aria-hidden="true" draggable="false" decoding="sync">
+          <img class="cc-photo cc-photo-pressed cc-photo-hex" src="btn-3d-hex-pressed.webp" width="512" height="512" alt="" aria-hidden="true" draggable="false" decoding="sync">
           <span class="cc-tint" aria-hidden="true"></span>
           <span class="cc-bezel" aria-hidden="true"></span>
           <span class="cc-dome" aria-hidden="true"></span>
@@ -1290,6 +1354,9 @@ body {
         </div>
       </div>
       <div class="tap-hint" id="tapHint">끝나면 터치해서 넘기기!</div>
+    </div>
+    <div class="fanfare-row" id="fanfareRow" hidden>
+      <button type="button" class="fanfare-again" id="fanfareAgainBtn">🎺 빵빠레 다시 듣기</button>
     </div>
     <div class="ctrl-bar">
       <button type="button" class="ctrl" id="pauseBtn">일시정지</button>
@@ -1659,8 +1726,11 @@ let switchSfx = ls.get('bgt.sfx', 'wood');
 if (!['wood', 'chime', 'pop', 'arcade'].includes(switchSfx)) switchSfx = 'wood';
 let timerShape = ls.get('bgt.shape', 'circle');
 if (!['circle', 'square', 'hex'].includes(timerShape)) timerShape = 'circle';
-let volumeLevel = ls.get('bgt.vol', 'festival');
-if (!['normal', 'loud', 'festival'].includes(volumeLevel)) volumeLevel = 'festival';
+let volumeLevel = ls.get('bgt.vol', 'large');
+/* v1.1.0 저장값(보통/크게/페스타 최대) → v1.1.1(작게/중간/크게) 이전 */
+const VOL_LEGACY = { normal: 'small', loud: 'mid', festival: 'large' };
+if (VOL_LEGACY[volumeLevel]) volumeLevel = VOL_LEGACY[volumeLevel];
+if (!['small', 'mid', 'large'].includes(volumeLevel)) volumeLevel = 'large';
 
 let curIdx = 0;
 let remaining = limitSec;
@@ -1684,13 +1754,13 @@ function ensureAudio() {
   } catch { return null; }
 }
 
-/* ---------- 효과음 (v1.1: 리미터 통과 · 약 3배 상향 0.80~0.95 · 볼륨 3단계) ---------- */
+/* ---------- 효과음 (v1.1: 리미터 통과 · 약 3배 상향 0.80~0.95 · v1.1.1: 볼륨 3단계 작게/중간/크게 = 0.35/0.65/1.0) ---------- */
 const VOLUME_LEVELS = {
-  normal:   { label: '보통',       mul: 0.72 },
-  loud:     { label: '크게',       mul: 0.86 },
-  festival: { label: '페스타 최대', mul: 1.0 }
+  small: { label: '작게', mul: 0.35 },
+  mid:   { label: '중간', mul: 0.65 },
+  large: { label: '크게', mul: 1.0 }
 };
-function volMul() { return (VOLUME_LEVELS[volumeLevel] || VOLUME_LEVELS.festival).mul; }
+function volMul() { return (VOLUME_LEVELS[volumeLevel] || VOLUME_LEVELS.large).mul; }
 
 /* 모든 소리가 거치는 리미터(DynamicsCompressor). 큰 gain도 찢어짐·클리핑 없이 최대 음량을 낸다. */
 function audioOut(ctx) {
@@ -1836,6 +1906,65 @@ function playBuzzer() {
   tone(220, 0.22, 'sawtooth', 0.92);
   setTimeout(() => tone(190, 0.24, 'sawtooth', 0.88), 240);
   vib([260, 110, 260]); // 타임오버: 두 번 울림
+}
+
+/* v1.1.1 우승 빵빠레(킹받는 팡파르): 트럼펫/브라스 신스 "빠밤! 빠라바라밤~!" + 마지막 약 올리는 비브라토 롱톤 (~2.5초) */
+function brassNote(ctx, freq, at, dur, peak, opts = {}) {
+  if (!soundOn) return;
+  try {
+    const out = audioOut(ctx);
+    const osc = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const filt = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc2.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, at);
+    osc2.frequency.setValueAtTime(freq * 1.004, at);
+    filt.type = 'lowpass';
+    filt.Q.setValueAtTime(1.1, at);
+    filt.frequency.setValueAtTime(Math.min(6800, freq * 5.2), at);
+    filt.frequency.exponentialRampToValueAtTime(Math.max(1200, freq * 2.0), at + dur);
+    const a = Math.min(0.016, dur * 0.2);
+    const d = Math.min(0.10, dur * 0.4);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(effGain(peak), at + a);
+    g.gain.exponentialRampToValueAtTime(effGain(peak * 0.82), at + a + d);
+    g.gain.setValueAtTime(effGain(peak * 0.82), at + Math.max(a + d + 0.005, dur - 0.06));
+    g.gain.exponentialRampToValueAtTime(0.001, at + dur);
+    osc.connect(filt); osc2.connect(filt);
+    filt.connect(g); g.connect(out);
+    if (opts.vibrato) {
+      const lfo = ctx.createOscillator();
+      const lg = ctx.createGain();
+      lfo.frequency.setValueAtTime(6.4, at);
+      lg.gain.setValueAtTime(0, at);
+      lg.gain.linearRampToValueAtTime(freq * 0.024, at + Math.min(0.5, dur * 0.55)); // 약 올리는 비브라토가 점점 커짐
+      lfo.connect(lg);
+      lg.connect(osc.frequency);
+      lg.connect(osc2.frequency);
+      lfo.start(at); lfo.stop(at + dur + 0.05);
+    }
+    osc.start(at); osc2.start(at);
+    osc.stop(at + dur + 0.04); osc2.stop(at + dur + 0.04);
+  } catch {}
+}
+function playFanfare() {
+  vib([80, 60, 80, 60, 220]);
+  if (!soundOn) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const t0 = ctx.currentTime + 0.02;
+    // 빠밤! — 짧은 픽업(G4) → 밝은 C 메이저 화음
+    brassNote(ctx, 392.00, t0, 0.11, 0.52);
+    [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => brassNote(ctx, f, t0 + 0.15, 0.24, i === 3 ? 0.64 : 0.52));
+    // 빠라바라밤! — 장난스럽게 오르내리는 아르페지오
+    [659.25, 783.99, 659.25, 783.99, 1046.50].forEach((f, i) => brassNote(ctx, f, t0 + 0.44 + i * 0.105, 0.11, 0.54));
+    // 마지막 약 올리는 비브라토 롱톤 (C 메이저 화음)
+    const tf = t0 + 1.00;
+    [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => brassNote(ctx, f, tf, 1.45, i === 3 ? 0.68 : 0.54, { vibrato: true }));
+  } catch {}
 }
 function vib(pat) {
   if (!vibOn) return;
@@ -2268,8 +2397,14 @@ function updatePlayUI() {
     const isOut = !!outFlags[idx];
     const isCur = idx === curIdx && !isOut;
     const fg = isCur ? (isLightHex(pl.color) ? '#111318' : '#FFFFFF') : '';
-    return `<button type="button" class="p-chip ${isCur ? 'active' : ''} ${isOut ? 'out' : ''}" data-idx="${idx}" aria-pressed="${isOut ? 'true' : 'false'}" aria-label="${escHtml(pl.name)} ${isOut ? '완주 · 눌러서 복귀' : '완주/제외 전환'}" style="${isCur ? `background:${pl.color};color:${fg}` : ''}">${escHtml(pl.name)}${isOut ? '<span class="chip-tag">완주</span>' : ''}</button>`;
+    const mark = isOut
+      ? '<span class="chip-tag">완주</span><span class="chip-ret" aria-hidden="true">↺</span>'
+      : '<span class="chip-x" aria-hidden="true">×</span>';
+    return `<button type="button" class="p-chip ${isCur ? 'active' : ''} ${isOut ? 'out' : ''}" data-idx="${idx}" aria-pressed="${isOut ? 'true' : 'false'}" aria-label="${escHtml(pl.name)} ${isOut ? '완주 · 눌러서 복귀' : '완주/제외 전환'}" style="${isCur ? `background:${pl.color};color:${fg}` : ''}"><span class="chip-name">${escHtml(pl.name)}</span><span class="chip-mark">${mark}</span></button>`;
   }).join('');
+  const fanfareRow = document.getElementById('fanfareRow');
+  if (fanfareRow) fanfareRow.hidden = !onlyOne;
+  document.body.classList.toggle('fanfare-on', onlyOne);
 }
 
 /* v1.1: 완주/제외 토글 — 활성 1명만 남으면 우승 안내 */
@@ -2280,7 +2415,8 @@ function finishByOneLeft() {
   const winner = PLAYERS.find((pl, i) => i < playerCount && !outFlags[i]);
   updatePlayUI();
   toast(`🏆 ${winner ? winner.name : ''} 우승!`, 3200);
-  vib([60, 60, 140]);
+  ensureAudio();
+  playFanfare(); // v1.1.1: 우승 빵빠레(빠밤! 빠라바라밤~!) + 진동 80,60,80,60,220
 }
 
 function togglePlayerOut(idx) {
@@ -2388,13 +2524,26 @@ document.querySelectorAll('#volRow .sound-opt').forEach(b => b.onclick = () => {
   ensureAudio();
   playSwitch();
 });
+// v1.1.1: 설정 미리듣기 🎺 빵빠레 테스트 버튼 / 우승 화면 빵빠레 다시 듣기
+document.getElementById('fanfareTestBtn').onclick = () => {
+  soundOn = true;
+  ls.set('bgt.sound', '1');
+  renderSetup();
+  ensureAudio();
+  playFanfare();
+};
+document.getElementById('fanfareAgainBtn').onclick = (e) => {
+  e.stopPropagation();
+  ensureAudio();
+  playFanfare();
+};
 
 // Settings window UI click sounds (turn-sfx preview buttons · volume row keep their own preview sound)
 document.addEventListener('click', (e) => {
   const el = e.target instanceof Element ? e.target.closest('#setupScreen button, #cpBackdrop button') : null;
   if (!el) return;
   if (el.closest('#soundStyleRow') || el.closest('#volRow')) return;
-  if (el.id === 'soundToggle' || el.id === 'startBtn') return;
+  if (el.id === 'soundToggle' || el.id === 'startBtn' || el.id === 'fanfareTestBtn') return;
   if (!soundOn) return;
   playClick();
 }, true);
@@ -2504,6 +2653,7 @@ document.getElementById('backSetupBtn').onclick = (e) => {
   e.stopPropagation();
   running = false;
   outFlags = new Array(6).fill(false);
+  document.body.classList.remove('fanfare-on');
   stopLoops();
   unlockWake();
   document.getElementById('playScreen').classList.remove('on');
@@ -2602,6 +2752,8 @@ splashBtnEl.onclick = startFromSplash;
 window.__BGT_TEST__ = {
   get mode() { return Billing.mode(); },
   get owned() { return effectiveOwned(); },
+  get volumeLevel() { return volumeLevel; },
+  get volMul() { return volMul(); },
   setPro(level) {
     devOwned = devListFor(level);
     if (level) ss.set('bgt.devPro', String(level)); else ss.remove('bgt.devPro');

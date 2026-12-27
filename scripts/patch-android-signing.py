@@ -86,6 +86,8 @@ def main():
     print("OK: android/app/build.gradle 갱신 완료")
 
     patch_keep_screen_on()
+    patch_webview_text_zoom()
+    patch_launcher_icons()
 
 
 
@@ -105,6 +107,10 @@ public class MainActivity extends BridgeActivity {{
         super.onCreate(savedInstanceState);
         // FLAG_KEEP_SCREEN_ON: 웹뷰 wakeLock 이 풀려도 타이머 화면이 꺼지지 않게 네이티브로 이중 차단
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // v1.1.1: 기기 시스템 글자 크기(fontScale)와 무관하게 디자인된 100% 크기로 고정
+        if (getBridge() != null && getBridge().getWebView() != null) {{
+            getBridge().getWebView().getSettings().setTextZoom(100);
+        }}
     }}
 }}
 """
@@ -138,6 +144,73 @@ def patch_keep_screen_on():
     )
     target.write_text(src2, encoding="utf-8")
     print("patched: MainActivity onCreate 에 FLAG_KEEP_SCREEN_ON 삽입")
+
+
+# ---------------------------------------------------------------------------
+# v1.1.1: 안드로이드 WebView 글자 크기 고정 (기기 시스템 fontScale 무시, 항상 100%)
+#   "내 미니앱은 글씨 크기가 적당한데 다른 핸드폰에서는 너무 클 수 있다" — 일부 기기의
+#   시스템 글자 크기 설정이 WebView 렌더링을 그대로 확대하는 문제를 막는다.
+# ---------------------------------------------------------------------------
+TEXT_ZOOM_SNIPPET = (
+    "        // v1.1.1: 기기 시스템 글자 크기(fontScale)와 무관하게 디자인된 100% 크기로 고정\n"
+    "        if (getBridge() != null && getBridge().getWebView() != null) {\n"
+    "            getBridge().getWebView().getSettings().setTextZoom(100);\n"
+    "        }\n"
+)
+
+
+def patch_webview_text_zoom():
+    """MainActivity.java 의 onCreate(super.onCreate 이후)에 setTextZoom(100) 삽입 (이미 있으면 유지)."""
+    hits = list(pathlib.Path("android/app/src/main/java").glob("**/MainActivity.java"))
+    if not hits:
+        print("WARN: MainActivity.java 를 찾지 못해 setTextZoom 패치를 건너뜀")
+        return
+    target = hits[0]
+    src = target.read_text(encoding="utf-8")
+    if "setTextZoom(100)" in src:
+        print("skip: MainActivity 이미 setTextZoom(100) 적용됨")
+        return
+    m = re.search(r"super\.onCreate\([^)]*\)\s*;", src)
+    if not m:
+        print("WARN: MainActivity 에서 super.onCreate(...); 를 찾지 못해 setTextZoom 패치를 건너뜀")
+        return
+    line_end = src.find("\n", m.end())
+    if line_end == -1:
+        src = src + "\n"
+        line_end = len(src) - 1
+    src = src[:line_end + 1] + TEXT_ZOOM_SNIPPET + src[line_end + 1:]
+    target.write_text(src, encoding="utf-8")
+    print("patched: MainActivity setTextZoom(100) 삽입")
+
+
+# ---------------------------------------------------------------------------
+# v1.1.1: 안드로이드 런처 아이콘을 '30' 앱 아이콘으로 고정
+#   (npx cap add/sync 후 Capacitor 기본 아이콘으로 되돌아가지 않게 매 빌드 때 복사)
+#   원본 키트: scripts/launcher_icons/ (build_tools/make_launcher_icons.py 가 생성)
+# ---------------------------------------------------------------------------
+def patch_launcher_icons():
+    """scripts/launcher_icons/* → android/app/src/main/res/* (mipmap-* + values/ic_launcher_background.xml + anydpi-v26)."""
+    src_root = pathlib.Path(__file__).resolve().parent / "launcher_icons"
+    res = pathlib.Path("android/app/src/main/res")
+    if not src_root.exists():
+        print("WARN: scripts/launcher_icons 가 없어 런처 아이콘 패치를 건너뜀")
+        return
+    if not res.exists():
+        print("WARN: android/app/src/main/res 가 없어 런처 아이콘 패치를 건너뜀")
+        return
+    count = 0
+    for p in sorted(src_root.rglob("*")):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(src_root)
+        if rel.name == "launcher_icons_preview.png" or rel.name.startswith("."):
+            continue
+        dst = res / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(p.read_bytes())
+        count += 1
+    print(f"patched: launcher icons copied ({count} files → android/app/src/main/res)")
+
 
 if __name__ == "__main__":
     main()

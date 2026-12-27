@@ -1,5 +1,5 @@
 /* 보드게임 턴 타이머 — 오프라인 앱 셸 서비스워커 */
-const CACHE = 'bgt-shell-v3';
+const CACHE = 'bgt-shell-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,21 @@ const ASSETS = [
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/icon-maskable-512.png'
+  './icons/icon-maskable-512.png',
+  './splash-icon.webp',
+  './splash-icon-pressed.webp',
+  './btn-3d-base.webp',
+  './btn-3d-pressed.webp',
+  './btn-3d-square-base.webp',
+  './btn-3d-square-pressed.webp',
+  './btn-3d-hex-base.webp',
+  './btn-3d-hex-pressed.webp',
+  './btn-3d-base-mask.png',
+  './btn-3d-pressed-mask.png',
+  './btn-3d-square-base-mask.png',
+  './btn-3d-square-pressed-mask.png',
+  './btn-3d-hex-base-mask.png',
+  './btn-3d-hex-pressed-mask.png'
 ];
 
 self.addEventListener('install', (event) => {
