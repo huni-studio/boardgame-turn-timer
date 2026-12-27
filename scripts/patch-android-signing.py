@@ -88,6 +88,7 @@ def main():
     patch_keep_screen_on()
     patch_webview_text_zoom()
     patch_launcher_icons()
+    patch_admob_manifest()
 
 
 
@@ -210,6 +211,39 @@ def patch_launcher_icons():
         dst.write_bytes(p.read_bytes())
         count += 1
     print(f"patched: launcher icons copied ({count} files → android/app/src/main/res)")
+
+
+# ---------------------------------------------------------------------------
+# v1.2.0: Google AdMob App ID meta-data (AndroidManifest.xml)
+#   com.google.android.gms.ads.APPLICATION_ID = ca-app-pub-9410430560418307~3183845616
+#   이 meta-data 가 없으면 AdMob SDK 초기화 시 앱이 즉시 종료된다.
+# ---------------------------------------------------------------------------
+ADMOB_APP_ID = "ca-app-pub-9410430560418307~3183845616"
+
+
+def patch_admob_manifest():
+    target = pathlib.Path("android/app/src/main/AndroidManifest.xml")
+    if not target.exists():
+        print("WARN: AndroidManifest.xml 이 없어 AdMob meta-data 패치를 건너뜀")
+        return
+    src = target.read_text(encoding="utf-8")
+    if "com.google.android.gms.ads.APPLICATION_ID" in src:
+        print("skip: AdMob APPLICATION_ID meta-data 이미 존재")
+        return
+    meta = (
+        '        <meta-data\n'
+        '            android:name="com.google.android.gms.ads.APPLICATION_ID"\n'
+        '            android:value="' + ADMOB_APP_ID + '" />\n\n'
+    )
+    idx = src.find("<activity")
+    if idx == -1:
+        print("WARN: <activity> 를 찾지 못해 AdMob meta-data 를 넣지 못함")
+        return
+    # <application ...> 여는 태그 바로 다음(첫 activity 앞)에 삽입
+    line_start = src.rfind("\n", 0, idx) + 1
+    src = src[:line_start] + "\n" + meta + src[line_start:]
+    target.write_text(src, encoding="utf-8")
+    print("patched: AndroidManifest.xml AdMob APPLICATION_ID meta-data 추가")
 
 
 if __name__ == "__main__":

@@ -79,15 +79,6 @@ body.no-scroll .app { overflow: hidden; }
 .setup-head-txt h1 { margin: 0 0 2px; line-height: 1.15; }
 .setup-head-txt .sub { margin: 0; }
 .title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.pro-badge {
-  display: inline-flex; align-items: center; gap: 4px;
-  font-size: 11px; font-weight: 900; letter-spacing: .04em;
-  padding: 3px 8px; border-radius: 999px;
-  background: linear-gradient(135deg, #FDE68A, #F59E0B);
-  color: #1A1303;
-  box-shadow: 0 2px 10px rgba(245, 158, 11, .35), inset 0 1px 0 rgba(255,255,255,.5);
-  white-space: nowrap;
-}
 .group {
   background: var(--panel);
   border-radius: 16px;
@@ -145,34 +136,6 @@ body.no-scroll .app { overflow: hidden; }
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 1px; line-height: 1.05; padding: 4px 2px;
 }
-.opt-sub { font-size: 10.5px; font-weight: 800; color: rgb(255 255 255 / .62); letter-spacing: 0; }
-.p-opt.active .opt-sub { color: rgb(17 19 24 / .66); }
-.p-opt.locked { background: linear-gradient(180deg, #2A2F3A 0%, #202530 100%); color: rgb(255 255 255 / .62); }
-.p-opt.locked .opt-sub { color: rgb(255 255 255 / .38); }
-.lock-badge {
-  position: absolute; top: -7px; right: -5px;
-  width: 19px; height: 19px; border-radius: 999px;
-  background: var(--amber); color: #1A1303;
-  display: inline-flex; align-items: center; justify-content: center;
-  box-shadow: 0 0 0 2.5px var(--panel), 0 2px 6px rgba(0, 0, 0, .45);
-  pointer-events: none;
-}
-.pay-hint {
-  appearance: none; width: 100%;
-  margin-top: 8px;
-  display: flex; align-items: center; gap: 7px;
-  border: 0;
-  border-radius: 11px;
-  background: linear-gradient(180deg, #3B3320 0%, #2C2617 100%);
-  color: var(--amber-soft);
-  font: inherit; font-size: 12px; font-weight: 700; line-height: 1.4;
-  padding: 8px 10px; cursor: pointer; text-align: left;
-  box-shadow: 0 3px 0 #141109, 0 4px 8px rgba(0,0,0,.32), inset 0 1px 0 rgb(255 255 255 / .12);
-  transition: transform 80ms ease, box-shadow 80ms ease;
-}
-.pay-hint b { font-weight: 900; color: #FFFFFF; }
-.pay-hint svg { flex: 0 0 auto; }
-.pay-hint:active { transform: translateY(2px); box-shadow: 0 1px 0 #141109, 0 2px 4px rgba(0,0,0,.32); }
 .adj {
   display: flex;
   align-items: center;
@@ -645,125 +608,14 @@ body.no-scroll .app { overflow: hidden; }
 /* hex artwork sits inside the hex progress ring like the circle sits inside its ring */
 .color-circle.shape-hex { --photo-w: calc(var(--btn-w) * 0.90); }
 
-/* ===== Paywall modal (3단계 요금제) ===== */
-.paywall {
-  position: fixed; inset: 0; z-index: 60;
-  display: none;
-  align-items: flex-end; justify-content: center;
-  background: rgba(4, 6, 10, .74);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-}
-.paywall.open { display: flex; }
-.sheet {
-  width: 100%; max-width: 440px;
-  max-height: 94dvh; overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  background: var(--panel);
-  border: 1px solid rgba(255, 255, 255, .1);
-  border-bottom: 0;
-  border-radius: 26px 26px 0 0;
-  padding: 16px 18px calc(18px + env(safe-area-inset-bottom));
-  box-shadow: 0 -18px 60px rgba(0, 0, 0, .55);
-  animation: sheetUp .24s cubic-bezier(.2, .8, .2, 1);
-}
+/* (v1.2.0) 결제 모달 제거 — 타이머·색상 선택 모달 애니메이션만 유지 */
 @keyframes sheetUp {
   from { transform: translateY(28px); opacity: .5; }
   to { transform: translateY(0); opacity: 1; }
 }
-@media (min-width: 600px) {
-  .paywall { align-items: center; padding: 24px; }
-  .sheet { border-radius: 26px; border-bottom: 1px solid rgba(255, 255, 255, .1); }
-}
-.sheet-top { display: flex; align-items: center; justify-content: space-between; }
-.sheet-icon {
-  width: 44px; height: 44px; border-radius: 14px;
-  background: linear-gradient(135deg, #FDE68A, #F59E0B);
-  color: #1A1303;
-  display: inline-flex; align-items: center; justify-content: center;
-  box-shadow: 0 6px 18px rgba(245, 158, 11, .3);
-}
-.sheet-x {
-  appearance: none; border: 0;
-  width: 40px; height: 40px; border-radius: 999px;
-  background: rgb(255 255 255 / .1); color: #fff;
-  font-size: 22px; font-weight: 700; line-height: 1; cursor: pointer;
-}
-.sheet h2 { margin: 10px 0 3px; font-size: 24px; font-weight: 900; letter-spacing: -0.02em; }
-.sheet-sub { margin: 0 0 12px; font-size: 14px; font-weight: 700; color: var(--quiet); }
-.tier-strip { display: flex; gap: 6px; margin-bottom: 12px; }
-.tier-strip span {
-  flex: 1 1 0; text-align: center;
-  font-size: 11.5px; font-weight: 800; line-height: 1.2;
-  padding: 7px 3px; border-radius: 10px;
-  background: rgb(255 255 255 / .06); color: rgb(255 255 255 / .6);
-  white-space: nowrap;
-}
-.tier-strip span.on { background: #FFFFFF; color: #111318; }
-.sheet-pick { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--amber-soft); line-height: 1.4; min-height: 18px; }
-.plan-cards { display: flex; flex-direction: column; gap: 10px; }
-.plan-card {
-  appearance: none; width: 100%; text-align: left;
-  display: flex; align-items: center; gap: 11px;
-  background: rgb(255 255 255 / .055);
-  border: 2px solid rgb(255 255 255 / .12);
-  border-radius: 16px;
-  padding: 12px 12px;
-  color: #fff; font: inherit; cursor: pointer;
-  transition: border-color .15s, background .15s, transform .1s;
-}
-.plan-card:active { transform: scale(.985); }
-.plan-card.selected { border-color: #FFFFFF; background: rgb(255 255 255 / .13); }
-.plan-radio {
-  flex: 0 0 22px; width: 22px; height: 22px;
-  border-radius: 999px; border: 2px solid rgb(255 255 255 / .45);
-  position: relative;
-}
-.plan-card.selected .plan-radio { border-color: #FFFFFF; }
-.plan-card.selected .plan-radio::after {
-  content: ''; position: absolute; inset: 3px; border-radius: 999px; background: #FFFFFF;
-}
-.plan-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.plan-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.plan-name { font-size: 16.5px; font-weight: 900; letter-spacing: -0.01em; }
-.plan-tag {
-  font-size: 10.5px; font-weight: 800; padding: 3px 7px; border-radius: 999px;
-  background: rgb(255 255 255 / .14); color: rgb(255 255 255 / .82); white-space: nowrap;
-}
-.plan-tag.hot { background: var(--amber); color: #1A1303; }
-.plan-desc { font-size: 12.5px; font-weight: 700; color: var(--quiet); line-height: 1.35; }
-.plan-price { flex: 0 0 auto; text-align: right; display: flex; flex-direction: column; gap: 2px; }
-.plan-price b { font-size: 18px; font-weight: 900; letter-spacing: -0.02em; }
-.plan-price small { font-size: 10.5px; font-weight: 700; color: var(--quiet); }
-.upgrade-note {
-  margin-top: 10px; padding: 9px 12px; border-radius: 12px;
-  background: rgba(245, 158, 11, .12); color: var(--amber-soft);
-  font-size: 12.5px; font-weight: 700; line-height: 1.45;
-}
-.upgrade-note b { color: #fff; }
-.buy-btn {
-  appearance: none; border: 0; width: 100%;
-  min-height: 56px; border-radius: 16px; margin-top: 14px;
-  background: linear-gradient(180deg, #FFFFFF 0%, #DCE2EC 100%); color: #111318;
-  font: inherit; font-size: 19px; font-weight: 900; cursor: pointer;
-  box-shadow: 0 4px 0 #8E97AA, 0 8px 16px rgba(0,0,0,.4), inset 0 2px 0 #FFFFFF;
-  transition: transform 80ms ease, box-shadow 80ms ease;
-}
-.buy-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #8E97AA, 0 3px 8px rgba(0,0,0,.4), inset 0 1px 0 #FFFFFF; }
-.buy-btn:disabled { opacity: .6; cursor: default; }
-.sheet-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-.ghost-btn {
-  appearance: none; border: 0; min-height: 46px; border-radius: 13px;
-  background: linear-gradient(180deg, #3A4150 0%, #2B303C 100%); color: rgb(255 255 255 / .9);
-  font: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer;
-  box-shadow: 0 3px 0 #14171F, 0 4px 8px rgba(0,0,0,.3), inset 0 1px 0 rgb(255 255 255 / .16);
-  transition: transform 80ms ease, box-shadow 80ms ease;
-}
-.ghost-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #14171F, 0 2px 4px rgba(0,0,0,.3); }
-.ghost-btn:disabled { opacity: .5; }
-.fine-print { margin: 10px 2px 0; font-size: 11px; line-height: 1.5; font-weight: 600; color: rgb(255 255 255 / .48); }
 
-/* ===== Toast / hidden dev switch ===== */
+
+/* ===== Toast ===== */
 .toast {
   position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom));
   transform: translate(-50%, 16px);
@@ -778,19 +630,6 @@ body.no-scroll .app { overflow: hidden; }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-.dev-bar {
-  position: fixed; top: 8px; right: 8px; z-index: 99;
-  display: flex; align-items: center; gap: 4px;
-  padding: 5px 7px; border-radius: 10px;
-  background: rgba(0, 0, 0, .72); color: #FDE68A;
-  font-size: 10px; font-weight: 800;
-  border: 1px dashed rgba(253, 230, 138, .5);
-}
-.dev-bar button {
-  appearance: none; border: 0; border-radius: 6px;
-  padding: 4px 6px; font-size: 10px; font-weight: 800;
-  background: rgba(255, 255, 255, .14); color: #fff; cursor: pointer;
-}
 
 /* 짧은 화면(16:9 등)에서 한 화면에 더 많이 보이도록 살짝 압축 */
 @media (max-height: 900px) {
@@ -800,7 +639,6 @@ body.no-scroll .app { overflow: hidden; }
   .g-label { margin-bottom: 6px; }
   .adj { margin-top: 6px; }
   .player-dots { margin-top: 7px; }
-  .pay-hint { margin-top: 6px; padding: 6px 10px; }
   .setup-foot { padding: 6px 14px calc(12px + env(safe-area-inset-bottom)); }
 }
 /* ===== 훈이 스튜디오 네이비·민트 테마 (1호 앱 · 2호 앱 공통 톤) ===== */
@@ -863,21 +701,6 @@ body {
   box-shadow: 0 3px 0 var(--accent-edge), 0 5px 12px rgba(46, 242, 201, .25), inset 0 1px 0 rgb(255 255 255 / .5);
 }
 .opt.active:active { box-shadow: 0 1px 0 var(--accent-edge), 0 2px 5px rgba(46, 242, 201, .2); }
-.opt-sub { color: rgb(214 235 255 / .62); }
-.p-opt.active .opt-sub { color: rgb(4 36 29 / .7); }
-.p-opt.locked { background: linear-gradient(180deg, #1A3654 0%, #10263D 100%); color: rgb(214 235 255 / .45); }
-.p-opt.locked .opt-sub { color: rgb(214 235 255 / .35); }
-.lock-badge {
-  background: var(--gold); color: #1A1303;
-  box-shadow: 0 0 0 2.5px var(--panel), 0 2px 6px rgba(0, 0, 0, .45);
-}
-.pay-hint {
-  background: linear-gradient(180deg, #15375A 0%, #0E2740 100%);
-  color: var(--gold);
-  border: 1px solid rgba(250, 204, 21, .28);
-  box-shadow: 0 3px 0 var(--edge), 0 5px 10px rgba(0, 0, 0, .32), inset 0 1px 0 rgb(255 255 255 / .12);
-}
-.pay-hint:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge), 0 2px 4px rgba(0, 0, 0, .32); }
 .adj-btn {
   background: linear-gradient(180deg, #24496F 0%, #163758 100%);
   color: #EAF7FF;
@@ -963,51 +786,6 @@ body {
   box-shadow: 0 0 0 2px rgba(46, 242, 201, .55), 0 5px 12px rgba(0, 0, 0, .5);
 }
 
-/* ===== Paywall modal — 네이비·민트 톤 ===== */
-.paywall { background: rgba(2, 9, 18, .78); }
-.sheet {
-  background: linear-gradient(180deg, #11304E 0%, #0B2138 100%);
-  border: 1px solid var(--line);
-  border-bottom: 0;
-  box-shadow: 0 -18px 60px rgba(0, 0, 0, .55);
-}
-@media (min-width: 600px) {
-  .sheet { border-bottom: 1px solid var(--line); }
-}
-.sheet-icon {
-  background: linear-gradient(135deg, #FDE047, #F5B80B);
-  color: #2A1D02;
-  box-shadow: 0 6px 18px rgba(250, 204, 21, .3), inset 0 1px 0 rgb(255 255 255 / .5);
-}
-.sheet-x { background: rgb(125 200 255 / .12); color: #EAF7FF; }
-.tier-strip span { background: rgb(125 200 255 / .08); color: rgb(214 235 255 / .62); }
-.tier-strip span.on {
-  background: linear-gradient(180deg, #56F8DB 0%, #1ECFA9 100%);
-  color: var(--accent-ink);
-  box-shadow: 0 2px 0 var(--accent-edge);
-}
-.sheet-pick { color: var(--gold); }
-.plan-card { background: rgb(125 200 255 / .06); border: 2px solid rgb(125 200 255 / .14); }
-.plan-card.selected { border-color: var(--accent); background: rgba(46, 242, 201, .12); }
-.plan-radio { border: 2px solid rgb(125 200 255 / .45); }
-.plan-card.selected .plan-radio { border-color: var(--accent); }
-.plan-card.selected .plan-radio::after { background: var(--accent); }
-.plan-tag { background: rgb(125 200 255 / .14); color: #D6EBFF; }
-.plan-tag.hot { background: var(--gold); color: #1A1303; }
-.upgrade-note { background: rgba(250, 204, 21, .12); color: var(--gold); }
-.buy-btn {
-  background: linear-gradient(180deg, #56F8DB 0%, #1CC9A4 100%);
-  color: var(--accent-ink);
-  box-shadow: 0 4px 0 var(--accent-edge), 0 10px 20px rgba(46, 242, 201, .24), inset 0 2px 0 rgb(255 255 255 / .55);
-}
-.buy-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--accent-edge), 0 3px 8px rgba(46, 242, 201, .2), inset 0 1px 0 rgb(255 255 255 / .45); }
-.ghost-btn {
-  background: linear-gradient(180deg, #24496F 0%, #163758 100%);
-  color: rgb(214 235 255 / .9);
-  box-shadow: 0 3px 0 var(--edge), 0 4px 8px rgba(0, 0, 0, .3), inset 0 1px 0 rgb(255 255 255 / .16);
-}
-.ghost-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge), 0 2px 4px rgba(0, 0, 0, .3); }
-.fine-print { color: rgb(214 235 255 / .48); }
 .toast {
   background: linear-gradient(180deg, #16385A 0%, #0E2740 100%);
   color: #EAF7FF;
@@ -1126,8 +904,7 @@ body {
 
 /* ===== v1.1.0 ===== */
 .row-btns.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.pay-hint b, .pay-hint .nw { white-space: nowrap; }
-.p-opt, .p-opt .opt-sub { white-space: nowrap; }
+.p-opt { white-space: nowrap; }
 /* 터치씹힘 해결: 탭 지연/제스처 취소 방지 */
 .tap-zone {
   touch-action: manipulation;
@@ -1202,9 +979,11 @@ body {
 .toast { bottom: calc(98px + env(safe-area-inset-bottom)); }
 /* v1.1.1: 우승 화면에서는 '빵빠레 다시 듣기' 버튼을 가리지 않도록 토스트를 더 위로 */
 body.fanfare-on .toast { bottom: calc(154px + env(safe-area-inset-bottom)); }
-/* 결제 잠금이 없는 미니앱·웹 미리보기에서는 인원 버튼의 무료/PRO 꼬리표 숨김 */
-.row-btns.free-mode .opt-sub { display: none; }
-.row-btns.free-mode .p-opt { padding: 4px 2px; font-size: 17px; }
+/* v1.2.0: AdMob 배너는 '설정' 화면 맨 아래에만. 배너가 표시되는 동안 푸터(게임 시작 버튼)와 토스트가
+   배너 높이(--banner-h, 기본 64px · bannerAdSizeChanged 이벤트로 실측 갱신)만큼 위로 올라가 가리지 않는다. */
+:root { --banner-h: 64px; }
+body.banner-on .setup-foot { padding-bottom: calc(var(--banner-h) + 10px + env(safe-area-inset-bottom)); }
+body.banner-on .toast { bottom: calc(var(--banner-h) + 98px + env(safe-area-inset-bottom)); }
 </style>
 </head>
 <body>
@@ -1231,7 +1010,7 @@ body.fanfare-on .toast { bottom: calc(154px + env(safe-area-inset-bottom)); }
     </div>
     <div class="splash-foot">
       <div class="splash-badge">훈이 스튜디오</div>
-      <div class="splash-ver">HUNI STUDIO · v1.1.1</div>
+      <div class="splash-ver">HUNI STUDIO · v1.2.0</div>
     </div>
   </div>
 
@@ -1243,7 +1022,6 @@ body.fanfare-on .toast { bottom: calc(154px + env(safe-area-inset-bottom)); }
         <div class="setup-head-txt">
           <div class="title-row">
             <h1>보드게임 턴 타이머</h1>
-            <span class="pro-badge" id="proBadge" hidden>PRO</span>
           </div>
           <p class="sub">타이머를 누르면 다음 차례로 바로 넘어갑니다.</p>
         </div>
@@ -1267,13 +1045,12 @@ body.fanfare-on .toast { bottom: calc(154px + env(safe-area-inset-bottom)); }
       <div class="group">
         <div class="g-label">플레이 인원 · 탭해서 이름 · 색상 변경</div>
         <div class="row-btns c5" id="countRow">
-          <button type="button" class="opt p-opt" data-cnt="2">2인<span class="opt-sub">무료</span></button>
-          <button type="button" class="opt p-opt" data-cnt="3">3인<span class="opt-sub">PRO</span></button>
-          <button type="button" class="opt p-opt" data-cnt="4">4인<span class="opt-sub">PRO</span></button>
-          <button type="button" class="opt p-opt" data-cnt="5">5인<span class="opt-sub">PRO</span></button>
-          <button type="button" class="opt p-opt" data-cnt="6">6인<span class="opt-sub">PRO</span></button>
+          <button type="button" class="opt p-opt" data-cnt="2">2인</button>
+          <button type="button" class="opt p-opt" data-cnt="3">3인</button>
+          <button type="button" class="opt p-opt" data-cnt="4">4인</button>
+          <button type="button" class="opt p-opt" data-cnt="5">5인</button>
+          <button type="button" class="opt p-opt" data-cnt="6">6인</button>
         </div>
-        <button type="button" class="pay-hint" id="payHint" hidden></button>
         <div class="player-dots" id="playerPreview"></div>
         <div class="name-reset-row">
           <button type="button" class="name-reset" id="resetNamesBtn">↺ 이름 초기화</button>
@@ -1366,54 +1143,13 @@ body.fanfare-on .toast { bottom: calc(154px + env(safe-area-inset-bottom)); }
   </div>
 </div>
 
-<!-- Paywall modal -->
-<div class="paywall" id="paywall" aria-hidden="true">
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="payTitle">
-    <div class="sheet-top">
-      <span class="sheet-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M7.5 10.5V7.6a4.5 4.5 0 0 1 9 0v2.9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="10.5" width="15" height="10" rx="2.6" fill="currentColor"/></svg>
-      </span>
-      <button type="button" class="sheet-x" id="modalCloseX" aria-label="닫기">×</button>
-    </div>
-    <h2 id="payTitle">프로 버전 해제</h2>
-    <p class="sheet-sub">3~6인 확장 · 평생 소장 · 광고 없음</p>
-    <div class="tier-strip" id="tierStrip" aria-hidden="true">
-      <span data-tier="2">2인 무료</span>
-      <span data-tier="4">3~4인 1,900원</span>
-      <span data-tier="6">5~6인 2,900원</span>
-    </div>
-    <p class="sheet-pick" id="sheetPick"></p>
-    <div class="plan-cards" id="planCards"></div>
-    <div class="upgrade-note" id="upgradeNote" hidden></div>
-    <button type="button" class="buy-btn" id="buyBtn">구매하기</button>
-    <div class="sheet-links">
-      <button type="button" class="ghost-btn" id="restoreBtn">구매 복원</button>
-      <button type="button" class="ghost-btn" id="modalCloseBtn">닫기</button>
-    </div>
-    <p class="fine-print">결제는 Google Play 계정으로 이루어지는 1회성 결제입니다. 한 번 해제하면 평생 사용하며, 같은 Google 계정에서 "구매 복원"으로 언제든 되돌릴 수 있습니다.</p>
-  </div>
-</div>
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<!-- 숨김 개발용 isPro 테스트 스위치 (?dev=1 일 때만 표시) -->
-<div class="dev-bar" id="devBar" hidden>
-  <span>DEV isPro</span>
-  <button type="button" data-pro="">무료</button>
-  <button type="button" data-pro="4">3~4인</button>
-  <button type="button" data-pro="6">5~6인</button>
-  <button type="button" data-pro="up">업그레이드</button>
-</div>
-
-<script src="billing-cdv-bundle.js"></script>
 <script>
 /* =====================================================================
-   보드게임 턴 타이머 — Google Play 출시용 웹앱
-   요금제(3단계): 2인 무료 / 3~4인 해제(unlock_4p) 1,900원 /
-                 5~6인 전체 해제(unlock_6p) 2,900원 /
-                 3~4인 보유자 업그레이드(upgrade_4p_to_6p) 1,000원
-   결제 브리지: window.AndroidBilling | Capacitor.Plugins.BgtBilling |
-                window.BgtBillingAdapter | 웹 미리보기 시뮬레이션
+   보드게임 턴 타이머 — Google Play 출시용 웹앱 (v1.2.0)
+   · 2~6인 전원 무료 (유료 결제 잠금·결제 모달 없음)
+   · Google AdMob 배너: '설정' 화면 하단에만 표시, 타이머(게임)·오프닝에서는 숨김
    ===================================================================== */
 
 /* ---------- 안전한 저장소 헬퍼 ---------- */
@@ -1427,14 +1163,6 @@ const ss = {
   set(k, v) { try { sessionStorage.setItem(k, String(v)); } catch {} },
   remove(k) { try { sessionStorage.removeItem(k); } catch {} }
 };
-
-/* ---------- 상품 정의 (Play Console 상품 ID와 정확히 일치) ---------- */
-const PRODUCTS = {
-  unlock_4p:        { id: 'unlock_4p',        name: '3~4인 해제',        price: 1900, priceText: '1,900원', unlocksUpTo: 4 },
-  unlock_6p:        { id: 'unlock_6p',        name: '5~6인 전체 해제',   price: 2900, priceText: '2,900원', unlocksUpTo: 6 },
-  upgrade_4p_to_6p: { id: 'upgrade_4p_to_6p', name: '5~6인 업그레이드',  price: 1000, priceText: '1,000원', unlocksUpTo: 6 }
-};
-const PRODUCT_IDS = Object.keys(PRODUCTS);
 
 const PALETTE = [
   { name: '빨강', color: '#DC2626' },
@@ -1459,9 +1187,6 @@ const DEFAULT_PLAYERS = [
   { name: '보라', color: '#7C3AED' },
   { name: '주황', color: '#EA580C' }
 ];
-
-const LOCK_BADGE_HTML = '<span class="lock-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11"><path d="M7.5 10.5V7.6a4.5 4.5 0 0 1 9 0v2.9" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><rect x="4.5" y="10.5" width="15" height="10" rx="2.6" fill="currentColor"/></svg></span>';
-const LOCK_ICON_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="color:#FACC15"><path d="M7.5 10.5V7.6a4.5 4.5 0 0 1 9 0v2.9" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><rect x="4.5" y="10.5" width="15" height="10" rx="2.6" fill="currentColor"/></svg>';
 
 function escHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1515,195 +1240,130 @@ function isRedHex(hex) {
   return (h <= 8 || h >= 352) && s >= 0.45;
 }
 
-/* ---------- 소유(Entitlement) 상태 ---------- */
-function isProductId(s) { return PRODUCT_IDS.includes(s); }
-
-function parseSkuList(raw) {
-  let arr = raw;
-  if (typeof arr === 'string') {
-    const s = arr.trim();
-    if (!s) return [];
-    try { arr = JSON.parse(s); }
-    catch { arr = s.split(/[,\s]+/); }
-  } else if (arr && typeof arr === 'object' && !Array.isArray(arr)) {
-    arr = arr.skus || arr.ownedSkus || arr.owned || arr.products || [];
-  }
-  if (!Array.isArray(arr)) return [];
-  return arr.filter(isProductId);
-}
-
-function loadOwnedCache() {
-  try { return parseSkuList(JSON.parse(ls.get('bgt.owned', '[]'))); } catch { return []; }
-}
-let ownedSkus = loadOwnedCache();   // 실제 구매/복원 내역 (기기에 캐시)
-let devOwned = [];                  // 숨김 테스트 스위치 전용 (저장 안 됨)
-function saveOwnedCache() { ls.set('bgt.owned', JSON.stringify(ownedSkus)); }
-function addOwned(sku) {
-  if (isProductId(sku) && !ownedSkus.includes(sku)) { ownedSkus.push(sku); saveOwnedCache(); }
-}
-function effectiveOwned() { return Array.from(new Set([...ownedSkus, ...devOwned])); }
-function hasUnlock4() {
-  const o = effectiveOwned();
-  return o.includes('unlock_4p') || o.includes('unlock_6p') || o.includes('upgrade_4p_to_6p');
-}
-function hasUnlock6() {
-  const o = effectiveOwned();
-  return o.includes('unlock_6p') || o.includes('upgrade_4p_to_6p');
-}
-/* v1.1: 결제 잠금은 Google Play 앱(결제 브리지가 실제로 로드된 경우)에서만 켠다.
-   개인 미니앱·웹 미리보기(web-preview)에서는 2~6인 전부 무료로 열린다. (?gate=1 은 QA용 강제) */
-function billingGateOn() {
-  try { if (new URLSearchParams(location.search).get('gate') === '1') return true; } catch {}
-  return Billing.mode() !== 'web-preview';
-}
-function maxPlayers() { if (!billingGateOn()) return 6; return hasUnlock6() ? 6 : (hasUnlock4() ? 4 : 2); }
 function clampCount(n) {
   n = Number(n);
-  if (!Number.isFinite(n)) n = 2;
-  return Math.min(maxPlayers(), Math.max(2, Math.round(n)));
+  if (!Number.isFinite(n)) n = 4;
+  return Math.min(6, Math.max(2, Math.round(n)));
 }
 
-/* ---------- 숨김 isPro 테스트 스위치 ----------
-   · URL 파라미터: ?pro=4 | 6 | up(4인+업그레이드) | 0(해제)
-   · 콘솔: window.__BGT_TEST__.setPro('4'|'6'|'up'); __BGT_TEST__.resetPro();
-   · ?dev=1 일 때만 화면 우상단에 작은 DEV 바 표시 (평상시 완전 숨김) */
-function devListFor(level) {
-  const v = String(level == null ? '' : level).toLowerCase();
-  if (v === '4') return ['unlock_4p'];
-  if (v === '6' || v === 'all') return ['unlock_6p'];
-  if (v === 'up' || v === 'upgrade') return ['unlock_4p', 'upgrade_4p_to_6p'];
-  return [];
-}
-function applyDevProFromUrl() {
-  let level = null;
+/* ---------- v1.2.0: Google AdMob 배너 ----------
+   · Google Play 네이티브 앱(@capacitor-community/admob)에서만 동작.
+   · '설정' 화면이 열려 있을 때만 화면 맨 아래(BOTTOM_CENTER, ADAPTIVE_BANNER)에 표시.
+   · '게임 시작'(타이머 화면)·오프닝 스플래시에서는 즉시 hideBanner().
+   · 개인 미니앱·웹 미리보기(Capacitor 네이티브 아님 또는 AdMob 플러그인 없음)에서는 자동 비활성. */
+const ADMOB = {
+  APP_ID: 'ca-app-pub-9410430560418307~3183845616',
+  BANNER_ID: 'ca-app-pub-9410430560418307/8324491658',
+  DEFAULT_HEIGHT: 64,
+  plugin: null,
+  initPromise: null,
+  ready: false,
+  created: false,      // 네이티브 AdView 생성 여부 (showBanner 1회 성공 후 true)
+  showing: false,      // 현재 배너 표시 중
+  want: false,         // 현재 화면이 배너를 원하는지 (설정=true, 게임/스플래시=false)
+  height: 64,
+  sizeListener: null
+};
+function getAdMobPlugin() {
+  if (ADMOB.plugin) return ADMOB.plugin;
   try {
-    const q = new URLSearchParams(location.search);
-    if (q.has('pro')) { level = q.get('pro'); ss.set('bgt.devPro', level); }
-  } catch {}
-  if (level === null) {
-    const saved = ss.get('bgt.devPro', '');
-    if (saved) level = saved;
-  }
-  devOwned = level ? devListFor(level) : [];
-}
-applyDevProFromUrl();
-
-/* ---------- 결제 브리지 (Google Play Billing) ---------- */
-const Billing = (() => {
-  let pendingPurchase = null;
-  let pendingRestore = null;
-
-  function parsePayload(raw) {
-    if (raw && typeof raw === 'object') return raw;
-    try { return JSON.parse(String(raw)); } catch { return { message: String(raw) }; }
-  }
-  function normalizeStatus(s) {
-    const v = String(s || '').toLowerCase();
-    if (['purchased', 'success', 'ok', 'owned', 'granted'].includes(v)) return 'purchased';
-    if (['cancelled', 'canceled', 'user_cancelled'].includes(v)) return 'cancelled';
-    if (v === 'pending') return 'pending';
-    return 'error';
-  }
-
-  /* Android WebView addJavascriptInterface("AndroidBilling") 콜백 */
-  window.BGTBilling = {
-    onPurchaseResult(payload) {
-      const p = parsePayload(payload);
-      const res = { status: normalizeStatus(p.status || p.state), sku: p.sku || p.productId || null, message: p.message || '' };
-      if (pendingPurchase) { const done = pendingPurchase; pendingPurchase = null; done(res); }
-    },
-    onRestoreResult(payload) {
-      const p = parsePayload(payload);
-      const list = parseSkuList(p.skus || p.ownedSkus || p);
-      if (pendingRestore) { const done = pendingRestore; pendingRestore = null; done(list); }
-    }
-  };
-
-  function mode() {
-    if (window.AndroidBilling && typeof window.AndroidBilling.purchase === 'function') return 'android-webview';
     const cap = window.Capacitor;
-    if (cap && cap.Plugins && cap.Plugins.BgtBilling) return 'capacitor-bgtbilling';
-    if (window.BgtBillingAdapter && typeof window.BgtBillingAdapter.purchase === 'function') return 'js-adapter';
-    return 'web-preview';
-  }
-
-  async function getOwned() {
-    const m = mode();
+    if (!cap || typeof cap.isNativePlatform !== 'function' || !cap.isNativePlatform()) return null;
+    // 네이티브 AdMob 플러그인이 실제로 등록된 앱에서만 (미니앱 호스트 등 다른 Capacitor 앱에서는 비활성)
+    if (typeof cap.isPluginAvailable === 'function') {
+      let available = false;
+      try { available = !!cap.isPluginAvailable('AdMob'); } catch {}
+      if (!available) return null;
+    }
+    if (!cap.Plugins || !cap.Plugins.AdMob) {
+      if (typeof cap.registerPlugin === 'function') cap.registerPlugin('AdMob', {});
+    }
+    ADMOB.plugin = (cap.Plugins && cap.Plugins.AdMob) || null;
+    return ADMOB.plugin;
+  } catch { return null; }
+}
+function applyBannerHeight(h) {
+  const px = Math.max(50, Math.min(140, Math.round(Number(h) || 0)));
+  if (!Number.isFinite(px) || px <= 0) return;
+  ADMOB.height = px;
+  document.documentElement.style.setProperty('--banner-h', px + 'px');
+}
+async function initAdMob() {
+  const plugin = getAdMobPlugin();
+  if (!plugin) return false;   // 개인 미니앱·웹 미리보기: 네이티브 AdMob 없음 → 자동 비활성(오류 0건)
+  if (ADMOB.ready) return true;
+  if (ADMOB.initPromise) return ADMOB.initPromise;
+  ADMOB.initPromise = (async () => {
     try {
-      if (m === 'android-webview') {
-        return parseSkuList(window.AndroidBilling.getOwnedSkus());
+      if (typeof plugin.addListener === 'function') {
+        try {
+          const handle = await plugin.addListener('bannerAdSizeChanged', (info) => {
+            const h = Number(info && info.height);
+            if (Number.isFinite(h) && h > 0) applyBannerHeight(h);   // 숨김 시 0은 무시
+          });
+          ADMOB.sizeListener = handle || null;
+        } catch (e) { console.warn('[bgt] AdMob size listener failed', e); }
       }
-      if (m === 'capacitor-bgtbilling') {
-        const r = await window.Capacitor.Plugins.BgtBilling.getOwnedSkus();
-        return parseSkuList(r && (r.skus || r.ownedSkus || r));
+      if (typeof plugin.initialize === 'function') {
+        await plugin.initialize({ initializeForTesting: false });
       }
-      if (m === 'js-adapter') {
-        return parseSkuList(await window.BgtBillingAdapter.getOwnedSkus());
-      }
-    } catch (e) { console.warn('[bgt] getOwned failed', e); }
-    return ownedSkus.slice();
-  }
-
-  async function purchase(sku) {
-    if (!isProductId(sku)) return { status: 'error', sku, message: '알 수 없는 상품입니다.' };
-    const m = mode();
-    if (m === 'android-webview') {
-      return new Promise((resolve) => {
-        pendingPurchase = resolve;
-        try { window.AndroidBilling.purchase(sku); }
-        catch (e) { pendingPurchase = null; resolve({ status: 'error', sku, message: String((e && e.message) || e) }); }
+      ADMOB.ready = true;
+      return true;
+    } catch (e) {
+      console.warn('[bgt] AdMob initialize failed', e);
+      return false;
+    } finally {
+      ADMOB.initPromise = null;
+    }
+  })();
+  return ADMOB.initPromise;
+}
+async function showAdMobBanner() {
+  const plugin = getAdMobPlugin();
+  if (!plugin) return false;
+  ADMOB.want = true;
+  if (ADMOB.showing) { document.body.classList.add('banner-on'); return true; }
+  const ok = await initAdMob();
+  if (!ok || !ADMOB.want) return false;   // 초기화 중 게임 화면으로 넘어갔으면 표시하지 않음
+  if (ADMOB.showing) { document.body.classList.add('banner-on'); return true; }
+  applyBannerHeight(ADMOB.height || ADMOB.DEFAULT_HEIGHT);
+  document.body.classList.add('banner-on');   // 배너 로드 전에도 푸터가 가려지지 않게 자리 확보
+  try {
+    if (ADMOB.created && typeof plugin.resumeBanner === 'function') {
+      await plugin.resumeBanner();             // hideBanner로 숨긴 기존 배너 다시 표시
+    } else {
+      await plugin.showBanner({
+        adId: ADMOB.BANNER_ID,
+        adSize: 'ADAPTIVE_BANNER',
+        position: 'BOTTOM_CENTER',
+        margin: 0,
+        isTesting: false
       });
+      ADMOB.created = true;
     }
-    if (m === 'capacitor-bgtbilling') {
-      try {
-        const r = await window.Capacitor.Plugins.BgtBilling.purchase({ sku, productId: sku });
-        return { status: normalizeStatus(r && r.status), sku, message: (r && r.message) || '' };
-      } catch (e) { return { status: 'error', sku, message: String((e && e.message) || e) }; }
+    if (!ADMOB.want) {                         // 표시 도중 게임 화면으로 넘어갔으면 바로 숨김
+      try { await plugin.hideBanner(); } catch {}
+      ADMOB.showing = false;
+      document.body.classList.remove('banner-on');
+      return false;
     }
-    if (m === 'js-adapter') {
-      try {
-        const r = await window.BgtBillingAdapter.purchase(sku);
-        return { status: normalizeStatus(r && r.status), sku, message: (r && r.message) || '' };
-      } catch (e) { return { status: 'error', sku, message: String((e && e.message) || e) }; }
-    }
-    // 웹 미리보기: 결제 시뮬레이션
-    await new Promise(r => setTimeout(r, 550));
-    return { status: 'purchased', sku, preview: true };
+    ADMOB.showing = true;
+    return true;
+  } catch (e) {
+    console.warn('[bgt] AdMob showBanner failed', e);
+    document.body.classList.remove('banner-on');
+    return false;
   }
-
-  async function restore() {
-    const m = mode();
-    try {
-      if (m === 'android-webview') {
-        return await new Promise((resolve) => {
-          pendingRestore = resolve;
-          try { window.AndroidBilling.restorePurchases(); }
-          catch (e) { pendingRestore = null; resolve(ownedSkus.slice()); }
-        });
-      }
-      if (m === 'capacitor-bgtbilling') {
-        const r = await window.Capacitor.Plugins.BgtBilling.restorePurchases();
-        return parseSkuList(r && (r.skus || r.ownedSkus || r));
-      }
-      if (m === 'js-adapter') {
-        return parseSkuList(await window.BgtBillingAdapter.restore());
-      }
-    } catch (e) { console.warn('[bgt] restore failed', e); }
-    await new Promise(r => setTimeout(r, 400));
-    return ownedSkus.slice();
-  }
-
-  /* 앱 시작 시 스토어(플레이 스토어) 구매 내역 동기화 */
-  async function syncFromStore() {
-    if (mode() === 'web-preview') return;
-    const list = await getOwned();
-    let changed = false;
-    parseSkuList(list).forEach(s => { if (!ownedSkus.includes(s)) { ownedSkus.push(s); changed = true; } });
-    if (changed) saveOwnedCache();
-  }
-
-  return { mode, getOwned, purchase, restore, syncFromStore };
-})();
+}
+async function hideAdMobBanner() {
+  ADMOB.want = false;
+  document.body.classList.remove('banner-on');
+  const plugin = getAdMobPlugin();
+  if (!plugin || !ADMOB.showing) return;
+  ADMOB.showing = false;
+  try { await plugin.hideBanner(); }
+  catch (e) { console.warn('[gbt] AdMob hideBanner failed', e); }
+}
 
 /* ---------- 플레이어 (이름 · 색상) ---------- */
 const PLAYERS = DEFAULT_PLAYERS.map((d, idx) => {
@@ -1719,7 +1379,7 @@ let editingColorIdx = null;
 let limitSec = Number(ls.get('bgt.sec', '30'));
 if (!Number.isFinite(limitSec)) limitSec = 30;
 limitSec = Math.min(300, Math.max(10, limitSec));
-let playerCount = clampCount(Number(ls.get('bgt.cnt', billingGateOn() ? '2' : '4')));
+let playerCount = clampCount(Number(ls.get('bgt.cnt', '4')));
 let soundOn = ls.get('bgt.sound', '1') !== '0';
 let vibOn = ls.get('bgt.vib', '1') !== '0';
 let switchSfx = ls.get('bgt.sfx', 'wood');
@@ -2051,44 +1711,18 @@ function renderColorPicker() {
   };
 }
 
-function syncPayHint() {
-  const el = document.getElementById('payHint');
-  if (!billingGateOn() || hasUnlock6()) { el.hidden = true; el.innerHTML = ''; return; }
-  el.hidden = false;
-  if (hasUnlock4()) {
-    el.dataset.tier = 'upgrade';
-    el.innerHTML = `${LOCK_ICON_SVG}<span>3~4인 해제 사용 중 · 5~6인은 <b class="nw">1,000원 업그레이드</b>로 열 수 있어요</span>`;
-  } else {
-    el.dataset.tier = 'plans';
-    el.innerHTML = `${LOCK_ICON_SVG}<span>3인 이상은 프로 버전에서 해제 · <span class="nw">3~4인 <b>1,900원</b></span> / <span class="nw">5~6인 <b>2,900원</b></span></span>`;
-  }
-}
-
 function renderSetup() {
   if (editingColorIdx !== null && editingColorIdx >= playerCount) editingColorIdx = null;
-  document.getElementById('countRow').classList.toggle('free-mode', !billingGateOn());
 
   document.getElementById('secDisplay').textContent = `${limitSec}초`;
   document.querySelectorAll('.t-opt').forEach(b => b.classList.toggle('active', Number(b.dataset.sec) === limitSec));
 
-  // 인원 버튼: 잠금 배지 + 활성 상태
+  // 인원 버튼: v1.2.0 — 2~6인 전원 무료(잠금·PRO 배지 없음), 선택된 인원만 활성 표시
   document.querySelectorAll('.p-opt').forEach(b => {
     const cnt = Number(b.dataset.cnt);
-    const locked = cnt > maxPlayers();
-    b.classList.toggle('locked', locked);
-    b.classList.toggle('active', !locked && cnt === playerCount);
-    const badge = b.querySelector('.lock-badge');
-    if (locked && !badge) b.insertAdjacentHTML('beforeend', LOCK_BADGE_HTML);
-    if (!locked && badge) badge.remove();
-    b.setAttribute('aria-label', cnt === 2 ? '2인 (무료)' : (locked ? `${cnt}인 (프로 버전 잠금)` : `${cnt}인`));
+    b.classList.toggle('active', cnt === playerCount);
+    b.setAttribute('aria-label', `${cnt}인`);
   });
-
-  // PRO 배지 (결제 잠금이 켜진 Google Play 앱에서만)
-  const proBadge = document.getElementById('proBadge');
-  proBadge.hidden = !billingGateOn() || !hasUnlock4();
-  proBadge.textContent = hasUnlock6() ? 'PRO · 6인' : 'PRO · 4인';
-
-  syncPayHint();
 
   const preview = document.getElementById('playerPreview');
   preview.innerHTML = PLAYERS.slice(0, playerCount)
@@ -2123,168 +1757,6 @@ function toast(msg, ms = 2600) {
   el.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), ms);
-}
-
-/* ---------- 결제 모달 (3단계 요금제) ---------- */
-let modalState = { mode: 'plans', selectedSku: 'unlock_4p', targetCount: 4 };
-let billingBusy = false;
-let lastFocus = null;
-
-function planCardHTML(sku, tag, desc, selected) {
-  const p = PRODUCTS[sku];
-  return `<button type="button" class="plan-card ${selected ? 'selected' : ''}" data-sku="${sku}" aria-pressed="${selected ? 'true' : 'false'}">
-    <span class="plan-radio" aria-hidden="true"></span>
-    <span class="plan-main">
-      <span class="plan-head"><span class="plan-name">${p.name}</span>${tag ? `<span class="plan-tag${sku === 'unlock_6p' ? ' hot' : ''}">${tag}</span>` : ''}</span>
-      <span class="plan-desc">${desc}</span>
-    </span>
-    <span class="plan-price"><b>${p.priceText}</b><small>1회 결제 · 평생</small></span>
-  </button>`;
-}
-
-function updateBuyBtn() {
-  const btn = document.getElementById('buyBtn');
-  const p = PRODUCTS[modalState.selectedSku];
-  if (!p) return;
-  btn.textContent = billingBusy ? '결제 처리 중…' : `구매하기 · ${p.priceText}`;
-  btn.disabled = billingBusy;
-  document.getElementById('restoreBtn').disabled = billingBusy;
-  document.getElementById('modalCloseX').disabled = billingBusy;
-  document.getElementById('modalCloseBtn').disabled = billingBusy;
-}
-
-function renderPaywall() {
-  const cardsEl = document.getElementById('planCards');
-  const pickEl = document.getElementById('sheetPick');
-  const noteEl = document.getElementById('upgradeNote');
-  const strip = document.getElementById('tierStrip');
-
-  if (modalState.mode === 'upgrade') {
-    pickEl.textContent = '3~4인 해제권을 보유하고 계세요. 차액만 결제하면 5·6인이 열립니다.';
-    cardsEl.innerHTML = planCardHTML('upgrade_4p_to_6p', '', '3~4인 보유자 전용 · 5·6인까지 열림', true);
-    noteEl.hidden = false;
-    noteEl.innerHTML = '정가 <s>2,900원</s> → 보유자 업그레이드 <b>1,000원</b> · 이미 산 3~4인 해제권은 그대로 유지됩니다.';
-    strip.querySelectorAll('span').forEach(el => el.classList.remove('on'));
-  } else {
-    const focusTier = modalState.targetCount <= 4 ? '4' : '6';
-    pickEl.textContent = focusTier === '4'
-      ? '3~4인 플레이에는 3~4인 해제(1,900원)가 필요해요.'
-      : '5~6인 플레이에는 5~6인 전체 해제(2,900원)가 필요해요.';
-    cardsEl.innerHTML =
-      planCardHTML('unlock_4p', '3~4인', '3인·4인 플레이가 열립니다', modalState.selectedSku === 'unlock_4p') +
-      planCardHTML('unlock_6p', '최대 6인', '3·4·5·6인 전부 열립니다', modalState.selectedSku === 'unlock_6p');
-    noteEl.hidden = true;
-    noteEl.innerHTML = '';
-    strip.querySelectorAll('span').forEach(el => el.classList.toggle('on', el.dataset.tier === focusTier));
-  }
-  updateBuyBtn();
-}
-
-function openPaywall(requestedCount) {
-  let mode = 'plans';
-  let sku = 'unlock_4p';
-  let target = Number(requestedCount);
-  if (!Number.isFinite(target) || target < 3) target = 4;
-
-  if (!hasUnlock4()) {
-    mode = 'plans';
-    sku = target >= 5 ? 'unlock_6p' : 'unlock_4p';
-  } else if (!hasUnlock6()) {
-    mode = 'upgrade';
-    sku = 'upgrade_4p_to_6p';
-    if (target < 5) target = 5;
-  } else {
-    return; // 이미 전체 해제됨
-  }
-
-  modalState = { mode, selectedSku: sku, targetCount: Math.min(6, target) };
-  billingBusy = false;
-  renderPaywall();
-
-  const back = document.getElementById('paywall');
-  lastFocus = document.activeElement;
-  back.classList.add('open');
-  back.setAttribute('aria-hidden', 'false');
-  document.body.classList.add('no-scroll');
-  requestAnimationFrame(() => {
-    try { document.getElementById('buyBtn').focus({ preventScroll: true }); } catch {}
-  });
-}
-
-function closePaywall() {
-  if (billingBusy) return;
-  const back = document.getElementById('paywall');
-  back.classList.remove('open');
-  back.setAttribute('aria-hidden', 'true');
-  document.body.classList.remove('no-scroll');
-  if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch {} }
-  lastFocus = null;
-}
-
-async function onBuyClick() {
-  if (billingBusy) return;
-  const sku = modalState.selectedSku;
-  if (!PRODUCTS[sku]) return;
-
-  billingBusy = true;
-  updateBuyBtn();
-
-  let res;
-  try { res = await Billing.purchase(sku); }
-  catch (e) { res = { status: 'error', sku, message: String((e && e.message) || e) }; }
-
-  billingBusy = false;
-  if (res && res.status === 'purchased') {
-    addOwned(sku);
-    const target = modalState.targetCount;
-    const preview = res.preview === true;
-    closePaywall();
-    playerCount = clampCount(target);
-    ls.set('bgt.cnt', String(playerCount));
-    editingColorIdx = null;
-    renderSetup();
-    const full = hasUnlock6();
-    const msg = full ? '전체 해제 완료! 이제 6인까지 즐길 수 있어요.' : '3~4인 해제 완료! 이제 4인까지 즐길 수 있어요.';
-    toast(preview ? `체험 모드 — ${msg}` : msg, 3200);
-    return;
-  }
-
-  updateBuyBtn();
-  if (res && res.status === 'cancelled') {
-    toast('결제가 취소되었습니다.');
-  } else if (res && res.status === 'pending') {
-    toast('결제 승인을 기다리고 있어요. 잠시 후 "구매 복원"을 눌러 주세요.');
-  } else {
-    toast((res && res.message) || '결제를 완료하지 못했습니다. 잠시 후 다시 시도해 주세요.');
-  }
-}
-
-async function onRestoreClick() {
-  if (billingBusy) return;
-  billingBusy = true;
-  updateBuyBtn();
-
-  let list = [];
-  try { list = await Billing.restore(); } catch {}
-  billingBusy = false;
-
-  let added = false;
-  parseSkuList(list).forEach(s => { if (!ownedSkus.includes(s)) { ownedSkus.push(s); added = true; } });
-  if (added) saveOwnedCache();
-
-  if (ownedSkus.length > 0 && (added || hasUnlock4())) {
-    const preview = Billing.mode() === 'web-preview';
-    const target = modalState.targetCount;
-    closePaywall();
-    playerCount = clampCount(Math.max(playerCount, target));
-    ls.set('bgt.cnt', String(playerCount));
-    editingColorIdx = null;
-    renderSetup();
-    toast(preview ? '체험 모드 — 구매 내역을 복원했어요.' : '구매 내역을 복원했습니다.', 3000);
-  } else {
-    updateBuyBtn();
-    toast('복원할 구매 내역이 없습니다.');
-  }
 }
 
 /* ---------- 타이머 로직 ---------- */
@@ -2495,16 +1967,11 @@ document.getElementById('secPlus').onclick = () => {
 };
 document.querySelectorAll('.p-opt').forEach(b => b.onclick = () => {
   const cnt = Number(b.dataset.cnt);
-  if (cnt > maxPlayers()) { openPaywall(cnt); return; }  // 잠긴 인원 → 요금 안내 모달
   playerCount = cnt;
   ls.set('bgt.cnt', String(playerCount));
   editingColorIdx = null;
   renderSetup();
 });
-document.getElementById('payHint').onclick = () => {
-  const tier = document.getElementById('payHint').dataset.tier;
-  openPaywall(tier === 'upgrade' ? 6 : 4);
-};
 document.getElementById('soundToggle').onclick = () => {
   soundOn = !soundOn;
   ls.set('bgt.sound', soundOn ? '1' : '0');
@@ -2578,7 +2045,7 @@ document.getElementById('vibToggle').onclick = () => {
 };
 
 document.getElementById('startBtn').onclick = () => {
-  if (playerCount > maxPlayers()) playerCount = maxPlayers();
+  hideAdMobBanner();   // v1.2.0: 타이머(게임) 화면에서는 광고 즉시 숨김
   editingColorIdx = null;
   ensureAudio();
   playSwitch();
@@ -2664,41 +2131,8 @@ document.getElementById('backSetupBtn').onclick = (e) => {
   document.getElementById('playScreen').classList.remove('on');
   document.getElementById('setupScreen').classList.remove('off');
   renderSetup();
+  showAdMobBanner();   // v1.2.0: 설정 화면으로 돌아오면 하단 배너 다시 표시
 };
-
-/* 모달 이벤트 */
-document.getElementById('planCards').addEventListener('click', (e) => {
-  const card = e.target.closest('.plan-card');
-  if (!card || billingBusy) return;
-  modalState.selectedSku = card.dataset.sku;
-  document.querySelectorAll('#planCards .plan-card').forEach(c => {
-    const on = c === card;
-    c.classList.toggle('selected', on);
-    c.setAttribute('aria-pressed', on ? 'true' : 'false');
-  });
-  updateBuyBtn();
-});
-document.getElementById('modalCloseX').onclick = closePaywall;
-document.getElementById('modalCloseBtn').onclick = closePaywall;
-document.getElementById('buyBtn').onclick = onBuyClick;
-document.getElementById('restoreBtn').onclick = onRestoreClick;
-document.getElementById('paywall').addEventListener('click', (e) => {
-  if (e.target === e.currentTarget && !billingBusy) closePaywall();
-});
-document.addEventListener('keydown', (e) => {
-  const back = document.getElementById('paywall');
-  if (!back.classList.contains('open')) return;
-  if (e.key === 'Escape' && !billingBusy) { closePaywall(); return; }
-  if (e.key === 'Tab') {
-    const sheet = back.querySelector('.sheet');
-    const f = Array.from(sheet.querySelectorAll('button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
-      .filter(el => el.offsetParent !== null);
-    if (!f.length) return;
-    const first = f[0], lastEl = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastEl.focus(); }
-    else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); first.focus(); }
-  }
-});
 
 
 /* Opening splash: the 30 buzzer button itself starts the setup screen */
@@ -2730,52 +2164,27 @@ function startFromSplash() {
       splash.classList.add('gone');
       splash.setAttribute('aria-hidden', 'true');
       renderSetup();
+      showAdMobBanner();   // v1.2.0: 오프닝이 닫혀 '설정' 화면이 보일 때만 배너 표시
       try { splashBtnEl.blur(); } catch {}
     }, 270);
   }, 190);
 }
 splashBtnEl.onclick = startFromSplash;
 
-/* 숨김 DEV 바 (?dev=1 일 때만 표시) */
-(function initDevBar() {
-  let devMode = false;
-  try { devMode = new URLSearchParams(location.search).get('dev') === '1'; } catch {}
-  const bar = document.getElementById('devBar');
-  if (!devMode) return;
-  bar.hidden = false;
-  bar.querySelectorAll('button').forEach(btn => btn.onclick = () => {
-    const v = btn.dataset.pro;
-    devOwned = devListFor(v);
-    if (v) ss.set('bgt.devPro', v); else ss.remove('bgt.devPro');
-    playerCount = clampCount(playerCount);
-    editingColorIdx = null;
-    renderSetup();
-  });
-})();
-
 /* 숨김 테스트 훅 (UI 노출 없음) */
 window.__BGT_TEST__ = {
-  get mode() { return Billing.mode(); },
-  get owned() { return effectiveOwned(); },
   get volumeLevel() { return volumeLevel; },
   get volMul() { return volMul(); },
-  setPro(level) {
-    devOwned = devListFor(level);
-    if (level) ss.set('bgt.devPro', String(level)); else ss.remove('bgt.devPro');
-    playerCount = clampCount(playerCount);
-    editingColorIdx = null;
-    renderSetup();
-    return effectiveOwned();
-  },
-  resetPro() { return this.setPro(''); }
+  get playerCount() { return playerCount; },
+  get bannerShowing() { return ADMOB.showing; },
+  get bannerHeight() { return ADMOB.height; },
+  get bannerOn() { return document.body.classList.contains('banner-on'); },
+  get admobMode() { return getAdMobPlugin() ? 'native' : 'none'; }
 };
 
 /* ---------- 시작 ---------- */
 renderSetup();
-Billing.syncFromStore().then(() => {
-  playerCount = clampCount(playerCount);
-  renderSetup();
-}).catch(() => {});
+initAdMob();   // v1.2.0: SDK만 미리 초기화(오프닝 스플래시에서는 배너 표시 안 함)
 
 /* PWA 서비스워커 (웹 호스팅/PWA 미리보기에서만) */
 (function registerSW() {
