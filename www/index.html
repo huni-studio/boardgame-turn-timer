@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#071629">
 <meta name="description" content="색깔 원을 터치하면 다음 사람으로 넘어가는 보드게임 전용 턴 타이머. 2인 무료, 최대 6인.">
 <title>보드게임 턴 타이머</title>
+<link rel="preload" as="image" href="splash-icon-pressed.webp">
+<link rel="preload" as="image" href="btn-3d-base.webp">
+<link rel="preload" as="image" href="btn-3d-pressed.webp">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -448,21 +451,27 @@ body.no-scroll .app { overflow: hidden; }
   inset: 0;
   width: 100%;
   height: 100%;
+  overflow: visible; /* ring glow must spill past the square SVG box instead of being cut into a rectangular edge */
   transform: rotate(-90deg);
 }
 .shape-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.color-circle.shape-square { border-radius: 44px; }
-.color-circle.shape-hex {
-  border-radius: 0;
-  clip-path: polygon(50% 2%, 95% 26%, 95% 74%, 50% 98%, 5% 74%, 5% 26%);
+.cp-name-inp {
+  width: 100%; min-height: 44px; border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #051422; color: #fff; font: inherit; font-size: 16px; font-weight: 800;
+  padding: 0 12px; margin-bottom: 12px; user-select: text;
 }
+.cp-name-inp:focus { outline: none; border-color: var(--accent); }
+.prog-wrap { display: none; }
 .ring-svg { transform: none; }
 .ring-svg.rot { transform: rotate(-90deg); }
 .ring-bg, .ring-fg { fill: none; stroke-width: 13; stroke-linejoin: round; stroke-linecap: round; }
-.ring-bg { stroke: rgb(255 255 255 / .12); }
+.ring-bg { stroke: rgb(125 200 255 / .16); }
 .ring-fg {
-  stroke: #5FFFD8;
-  filter: drop-shadow(0 0 8px rgba(95, 255, 216, .85)) drop-shadow(0 0 18px rgba(95, 255, 216, .45));
+  stroke: #2EF2C9;
+  /* same two-layer mint glow as drop-shadow(0 0 8px .85) drop-shadow(0 0 18px .45),
+     but as an SVG filter with a wide region so the blur is never clipped into a square. */
+  filter: url(#ringGlow);
   transition: stroke-dashoffset 180ms linear, stroke 180ms ease;
 }
 @keyframes turnPop {
@@ -471,40 +480,157 @@ body.no-scroll .app { overflow: hidden; }
   100% { transform: translateY(0) scale(1); }
 }
 .color-circle.pop { animation: turnPop 260ms cubic-bezier(.22, 1, .36, 1); }
+/* 3D glossy buzzer for the in-game button: chrome bezel + colored dome (circle / square / hex) */
 .color-circle {
+  --pc: #DC2626;
+  --pc-lt: #F17070;
+  --pc-dk: #821515;
+  --pc-deep: #3F0A0A;
   position: relative;
-  width: calc(100% - 42px);
-  height: calc(100% - 42px);
+  width: calc(100% - 62px);
+  height: calc(100% - 62px);
   border-radius: 999px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 9px solid #6E7B90;
-  background-image:
-    radial-gradient(ellipse 68% 36% at 50% 18%, rgba(255,255,255,.58) 0%, rgba(255,255,255,.16) 52%, rgba(255,255,255,0) 76%),
-    radial-gradient(circle at 30% 24%, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 48%),
-    linear-gradient(180deg, rgba(255,255,255,.18) 0%, rgba(0,0,0,.04) 48%, rgba(0,0,0,.32) 100%);
-  box-shadow:
-    0 0 0 2px #1D2533,
-    0 11px 0 #1C2330,
-    0 22px 44px rgba(0,0,0,.62),
-    inset 0 6px 14px rgba(255,255,255,.42),
-    inset 0 -12px 20px rgba(0,0,0,.34);
-  transition: background-color 180ms ease-out, transform 90ms ease-out, box-shadow 90ms ease-out;
+  border: 0;
+  background: none;
+  filter: drop-shadow(0 16px 18px rgba(0, 0, 0, .56));
+  transition: transform 90ms ease-out, filter 90ms ease-out;
+  will-change: transform, filter;
 }
-.color-circle.shape-hex { border: 0; }
-.tap-zone:active .color-circle {
-  transform: translateY(7px) scale(0.985);
+.cc-bezel, .cc-dome { position: absolute; pointer-events: none; }
+.cc-bezel {
+  inset: 0; z-index: 0; border-radius: inherit;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.38) 0%, rgba(255,255,255,0) 34%, rgba(0,0,0,0) 62%, rgba(0,0,0,.45) 100%),
+    conic-gradient(from 212deg at 50% 50%,
+      #F7FBFF 0deg, #C3D2E3 26deg, #7C8EA3 56deg, #3F4F63 82deg,
+      #A8B9CC 118deg, #EEF6FF 150deg, #FFFFFF 170deg, #BDCCDC 198deg,
+      #5E7086 234deg, #2B394B 266deg, #8698AC 303deg, #E2ECF8 336deg, #F7FBFF 360deg);
   box-shadow:
-    0 0 0 2px #1D2533,
-    0 3px 0 #1C2330,
-    0 10px 22px rgba(0,0,0,.55),
-    inset 0 5px 12px rgba(255,255,255,.34),
-    inset 0 -8px 16px rgba(0,0,0,.36);
+    inset 0 2px 2px rgba(255, 255, 255, .8),
+    inset 0 -3px 4px rgba(0, 0, 0, .7),
+    0 0 0 2px rgba(4, 16, 28, .92),
+    0 2px 10px rgba(0, 0, 0, .55);
+  transition: filter 100ms ease, box-shadow 100ms ease;
 }
-.tap-zone { background-color: #111318 !important; }
+.cc-dome {
+  inset: 11px; z-index: 1; border-radius: inherit;
+  background:
+    radial-gradient(ellipse 56% 20% at 50% 9%, rgba(255,255,255,.88) 0%, rgba(255,255,255,.34) 38%, rgba(255,255,255,0) 72%),
+    radial-gradient(circle at 30% 19%, rgba(255,255,255,.42) 0%, rgba(255,255,255,0) 34%),
+    radial-gradient(ellipse 58% 18% at 50% 97%, rgba(255,255,255,.55) 0%, rgba(255,255,255,.16) 44%, rgba(255,255,255,0) 76%),
+    radial-gradient(circle at 50% 32%, var(--pc-lt) 0%, var(--pc) 40%, var(--pc-dk) 88%, var(--pc-deep) 100%);
+  box-shadow:
+    inset 0 5px 10px rgba(255, 255, 255, .38),
+    inset 0 -14px 20px rgba(0, 0, 0, .46),
+    inset 0 0 0 2px rgba(0, 0, 0, .5),
+    0 5px 10px rgba(0, 0, 0, .55),
+    0 0 0 3px rgba(5, 17, 30, .9);
+  transition: box-shadow 100ms ease, transform 100ms ease, filter 100ms ease, background 180ms ease;
+}
+.color-circle.shape-square .cc-bezel { border-radius: 46px; }
+.color-circle.shape-square .cc-dome { border-radius: 36px; }
+.color-circle.shape-hex { width: calc(100% - 44px); height: calc(100% - 44px); }
+.color-circle.shape-hex .cc-bezel,
+.color-circle.shape-hex .cc-dome { border-radius: 0; }
+.color-circle.shape-hex .cc-bezel,
+.color-circle.shape-hex .cc-dome { clip-path: polygon(50% 0%, 96.5% 25%, 96.5% 75%, 50% 100%, 3.5% 75%, 3.5% 25%); }
+.big-num { position: relative; z-index: 2; color: inherit; text-shadow: 0 3px 0 rgba(0, 0, 0, .28), 0 6px 14px rgba(0, 0, 0, .5); }
+.status-msg { position: relative; z-index: 2; }
+/* pressed (hold): dome sinks in — deep top inner shadow, bottom rim light flips up, slight shrink */
+.tap-zone:active .color-circle,
+.color-circle.btn-pressed {
+  transform: scale(.96);
+  filter: drop-shadow(0 8px 9px rgba(0, 0, 0, .6)) brightness(.9);
+}
+.tap-zone:active .cc-dome,
+.color-circle.btn-pressed .cc-dome {
+  transform: scale(.975) translateY(1px);
+  background:
+    radial-gradient(ellipse 72% 46% at 50% 2%, rgba(0, 0, 0, .68) 0%, rgba(0, 0, 0, .30) 44%, rgba(0, 0, 0, 0) 76%),
+    radial-gradient(ellipse 64% 22% at 50% 99%, rgba(255, 255, 255, .8) 0%, rgba(255, 255, 255, .28) 45%, rgba(255, 255, 255, 0) 76%),
+    radial-gradient(circle at 50% 40%, var(--pc) 0%, var(--pc-dk) 60%, var(--pc-deep) 100%);
+  box-shadow:
+    inset 0 14px 20px rgba(0, 0, 0, .68),
+    inset 0 5px 8px rgba(0, 0, 0, .55),
+    inset 0 -3px 6px rgba(255, 255, 255, .32),
+    inset 0 0 0 2px rgba(0, 0, 0, .55),
+    0 1px 2px rgba(0, 0, 0, .55),
+    0 0 0 3px rgba(5, 17, 30, .92);
+}
+.tap-zone:active .cc-bezel,
+.color-circle.btn-pressed .cc-bezel {
+  filter: brightness(.9);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .55),
+    inset 0 -2px 3px rgba(0, 0, 0, .75),
+    0 0 0 2px rgba(4, 16, 28, .92),
+    0 1px 5px rgba(0, 0, 0, .55);
+}
+.tap-zone {
+  background: radial-gradient(circle at 50% 46%, #123456 0%, #071A30 62%, #051422 100%) !important;
+}
 .big-num { font-size: clamp(88px, 25vw, 148px) !important; }
+
+/* Circle mode: the in-game button is the same real 3D artwork as the opening splash.
+   btn-3d-base.webp / btn-3d-pressed.webp = splash-icon artwork with the fixed "30" text
+   and the fixed mint arc ring removed (clean dome + silver bezel, transparent outside). */
+.circle-wrap {
+  --btn-w: min(82vw, 330px);
+  --photo-w: calc(var(--btn-w) * 0.80);
+}
+.cc-photo {
+  position: absolute; left: 50%; top: 50%; z-index: 0;
+  width: var(--photo-w); height: var(--photo-w);
+  transform: translate(-50%, -50%);
+  pointer-events: none; user-select: none; -webkit-user-drag: none;
+}
+.cc-photo-pressed { opacity: 0; visibility: hidden; }
+.cc-tint {
+  position: absolute; left: 50%; top: 50%; z-index: 1;
+  width: var(--photo-w); height: var(--photo-w);
+  transform: translate(-50%, -50%);
+  background: var(--tint, transparent);
+  mix-blend-mode: hue; /* keeps dome saturation/luminosity (bezel stays silver, gloss stays white) */
+  -webkit-mask-image: url(btn-3d-base-mask.png); mask-image: url(btn-3d-base-mask.png);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: center; mask-position: center;
+  pointer-events: none; opacity: 1;
+}
+.color-circle.tint-off .cc-tint { opacity: 0; }
+/* pressed: instant swap to the pressed artwork (and its silhouette for the tint mask) */
+.tap-zone:active .cc-photo-base, .color-circle.btn-pressed .cc-photo-base { opacity: 0; visibility: hidden; }
+.tap-zone:active .cc-photo-pressed, .color-circle.btn-pressed .cc-photo-pressed { opacity: 1; visibility: visible; }
+.tap-zone:active .cc-tint, .color-circle.btn-pressed .cc-tint {
+  -webkit-mask-image: url(btn-3d-pressed-mask.png); mask-image: url(btn-3d-pressed-mask.png);
+}
+/* the number is engraved on the dome: subtle perspective on the face, sinks a touch when pressed */
+.color-circle:not(.shape-square):not(.shape-hex) .big-num {
+  transform: perspective(520px) rotateX(7deg);
+  transition: transform 90ms ease-out;
+  will-change: transform;
+}
+.tap-zone:active .color-circle:not(.shape-square):not(.shape-hex) .big-num,
+.color-circle.btn-pressed:not(.shape-square):not(.shape-hex) .big-num {
+  transform: perspective(520px) rotateX(7deg) translateY(2px) scale(.96);
+}
+/* pressed artwork already shows the sunken dome -> only a slight sink + shadow drop */
+.tap-zone:active .color-circle:not(.shape-square):not(.shape-hex),
+.color-circle.btn-pressed:not(.shape-square):not(.shape-hex) {
+  transform: scale(.985);
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .58));
+}
+/* time over: darken the dome (danger look) */
+.color-circle.timeover .cc-photo { filter: brightness(.72) saturate(1.08); }
+/* circle uses the photo button; square/hex keep the CSS 3D bezel */
+.color-circle:not(.shape-square):not(.shape-hex) .cc-bezel,
+.color-circle:not(.shape-square):not(.shape-hex) .cc-dome { display: none; }
+.color-circle.shape-square .cc-photo, .color-circle.shape-square .cc-tint,
+.color-circle.shape-hex .cc-photo, .color-circle.shape-hex .cc-tint { display: none; }
 
 /* ===== Paywall modal (3단계 요금제) ===== */
 .paywall {
@@ -819,31 +945,6 @@ body {
   box-shadow: 0 4px 0 #8A5A00, 0 6px 14px rgba(250, 204, 21, .22), inset 0 2px 0 rgb(255 255 255 / .5);
 }
 .ctrl.warn:active { box-shadow: 0 1px 0 #8A5A00, 0 2px 5px rgba(0, 0, 0, .35); }
-.ring-bg { stroke: rgb(125 200 255 / .16); }
-.ring-fg {
-  stroke: #2EF2C9;
-  filter: drop-shadow(0 0 8px rgba(46, 242, 201, .85)) drop-shadow(0 0 18px rgba(46, 242, 201, .45));
-}
-.color-circle {
-  border: 9px solid #2C5781;
-  box-shadow:
-    0 0 0 2px #0A1E33,
-    0 11px 0 #04101C,
-    0 22px 44px rgba(0, 0, 0, .62),
-    inset 0 6px 14px rgba(255, 255, 255, .42),
-    inset 0 -12px 20px rgba(0, 0, 0, .34);
-}
-.tap-zone:active .color-circle {
-  box-shadow:
-    0 0 0 2px #0A1E33,
-    0 3px 0 #04101C,
-    0 10px 22px rgba(0, 0, 0, .55),
-    inset 0 5px 12px rgba(255, 255, 255, .34),
-    inset 0 -8px 16px rgba(0, 0, 0, .36);
-}
-.tap-zone {
-  background: radial-gradient(circle at 50% 46%, #123456 0%, #071A30 62%, #051422 100%) !important;
-}
 .setup-avatar {
   background: #0A1C2E;
   box-shadow: 0 0 0 2px rgba(46, 242, 201, .55), 0 5px 12px rgba(0, 0, 0, .5);
@@ -900,10 +1001,185 @@ body {
   border: 1px solid rgba(46, 242, 201, .35);
   box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
 }
+/* Opening (splash) screen */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(26px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(72% 40% at 50% 34%, rgba(28, 96, 122, .40) 0%, rgba(28, 96, 122, 0) 70%),
+    radial-gradient(90% 38% at 50% 108%, rgba(11, 56, 92, .65) 0%, rgba(11, 56, 92, 0) 72%),
+    #071629;
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+.splash.closing { opacity: 0; transform: scale(1.04); pointer-events: none; }
+.splash.gone { display: none; }
+.splash-main { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px 0 20px; }
+.bz-wrap {
+  position: relative;
+  appearance: none; border: 0; background: none; padding: 0; margin: 0;
+  width: min(82vw, 330px); height: min(82vw, 330px);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  border-radius: 999px;
+  -webkit-tap-highlight-color: transparent;
+}
+.bz-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+/* Real 3D icon artwork: background already unmatted to alpha, so it melts into the navy splash */
+.bz-photo {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; display: block;
+  object-fit: contain; pointer-events: none;
+  user-select: none; -webkit-user-drag: none;
+  filter: drop-shadow(0 20px 26px rgba(0, 0, 0, .5));
+  transition: transform 90ms ease, filter 90ms ease;
+  will-change: transform, filter, opacity;
+}
+.bz-photo.bz-base { animation: bzPhotoBreath 2.6s ease-in-out infinite; }
+.bz-photo.bz-pressed {
+  opacity: 0; visibility: hidden;
+  transform: scale(.985);
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .52));
+}
+@keyframes bzPhotoBreath { 0%, 100% { filter: drop-shadow(0 20px 26px rgba(0, 0, 0, .5)) brightness(1); } 50% { filter: drop-shadow(0 20px 26px rgba(0, 0, 0, .5)) brightness(1.045); } }
+/* Snaps to the pressed artwork the instant the finger goes down (no opacity fade), then fades out to setup */
+.bz-wrap:active .bz-base, .bz-wrap.pressing .bz-base, .bz-wrap.pressed .bz-base {
+  opacity: 0; visibility: hidden; animation: none;
+}
+.bz-wrap:active .bz-pressed, .bz-wrap.pressing .bz-pressed, .bz-wrap.pressed .bz-pressed {
+  opacity: 1; visibility: visible;
+  transform: scale(.985);
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .52));
+}
+.splash-title {
+  margin: 28px 0 0;
+  font-size: clamp(30px, 8.6vw, 40px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #FFFFFF;
+}
+.splash-bar {
+  width: 96px; height: 4px; border-radius: 999px; margin-top: 15px;
+  background: linear-gradient(90deg, #2EF2C9 0%, #6EE7B7 48%, #FACC15 100%);
+  box-shadow: 0 0 10px rgba(46, 242, 201, .45);
+}
+.splash-slogan {
+  margin: 18px 0 0;
+  font-size: 16px; font-weight: 700; letter-spacing: -0.01em;
+  color: #C9F7EA;
+}
+.splash-hint {
+  margin: 32px 0 0;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.05em;
+  color: rgba(214, 235, 255, .40);
+}
+.splash-foot { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.splash-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 7px 16px; border-radius: 999px;
+  border: 1px solid rgba(46, 242, 201, .5);
+  background: rgba(46, 242, 201, .07);
+  color: #EAF7FF; font-size: 13px; font-weight: 800; letter-spacing: 0.02em;
+}
+.splash-ver { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: rgba(214, 235, 255, .34); }
+@media (max-height: 640px) {
+  .bz-wrap { width: min(60vw, 230px); height: min(60vw, 230px); }
+  .splash-title { margin-top: 18px; }
+  .splash-hint { margin-top: 18px; }
+}
+
+/* Player name reset */
+.name-reset-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+.name-reset {
+  appearance: none;
+  border: 1px solid rgba(125, 200, 255, .28);
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0 14px;
+  background: rgba(4, 16, 28, .45);
+  color: rgb(214 235 255 / .84);
+  font: inherit; font-size: 13px; font-weight: 800;
+  cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: transform 80ms ease, background 80ms ease, border-color 80ms ease;
+}
+.name-reset:active { transform: translateY(1px) scale(.98); background: rgba(46, 242, 201, .14); border-color: rgba(46, 242, 201, .5); }
+
+
+/* ===== v1.1.0 ===== */
+.row-btns.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pay-hint b, .pay-hint .nw { white-space: nowrap; }
+.p-opt, .p-opt .opt-sub { white-space: nowrap; }
+/* 터치씹힘 해결: 탭 지연/제스처 취소 방지 */
+.tap-zone {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* 상단 플레이어 칩 = 완주/제외 토글 버튼 */
+.p-chip { appearance: none; border: 0; cursor: pointer; font-family: inherit; }
+.p-chip .chip-tag {
+  display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 999px;
+  font-size: 10px; font-weight: 900; letter-spacing: -.01em;
+  background: rgba(250, 204, 21, .22); color: #FDE68A; vertical-align: 1px;
+}
+.p-chip.out {
+  opacity: .42;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: rgba(255, 255, 255, .75);
+  box-shadow: none;
+  filter: grayscale(.35);
+}
+.p-chip.out .chip-tag { text-decoration: none; display: inline-block; }
+/* 설정 화면 맨 아래 잘림 방지: 마지막 그룹이 푸터에 닿지 않도록 아래 여백 확보 */
+.setup-body { padding-bottom: 22px; scroll-padding-bottom: 18px; }
+@media (max-height: 900px) {
+  .setup-body { padding-bottom: 20px; }
+}
+/* 효과음 볼륨 3단계(보통/크게/페스타 최대) */
+#volRow .sound-opt { font-size: 12.5px; }
+/* 토스트는 하단 조작 바 위로 (버튼 가림 방지) */
+.toast { bottom: calc(98px + env(safe-area-inset-bottom)); }
+/* 결제 잠금이 없는 미니앱·웹 미리보기에서는 인원 버튼의 무료/PRO 꼬리표 숨김 */
+.row-btns.free-mode .opt-sub { display: none; }
+.row-btns.free-mode .p-opt { padding: 4px 2px; font-size: 17px; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;left:0;top:0;width:0;height:0;overflow:visible">
+  <defs>
+    <filter id="ringGlow" x="-70%" y="-70%" width="240%" height="240%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#2EF2C9" flood-opacity="0.85"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="18" flood-color="#2EF2C9" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+</svg>
 <div class="app">
+  <!-- Opening (Splash) Screen -->
+  <div class="splash" id="splashScreen">
+    <div class="splash-main">
+      <button type="button" class="bz-wrap" id="splashStart" aria-label="30초 버튼을 눌러 시작">
+        <img class="bz-photo bz-base" src="splash-icon.webp" width="512" height="512" alt="30초 시작 버튼" draggable="false" decoding="sync">
+        <img class="bz-photo bz-pressed" src="splash-icon-pressed.webp" width="512" height="512" alt="" aria-hidden="true" draggable="false" decoding="sync">
+      </button>
+      <h1 class="splash-title">보드게임 턴 타이머</h1>
+      <div class="splash-bar"></div>
+      <p class="splash-slogan">불편해서 직접 만들었습니다.</p>
+      <p class="splash-hint">버튼을 눌러 시작</p>
+    </div>
+    <div class="splash-foot">
+      <div class="splash-badge">훈이 스튜디오</div>
+      <div class="splash-ver">HUNI STUDIO · v1.1.0</div>
+    </div>
+  </div>
+
   <!-- Setup Screen -->
   <div class="setup" id="setupScreen">
     <div class="setup-body">
@@ -944,6 +1220,9 @@ body {
         </div>
         <button type="button" class="pay-hint" id="payHint" hidden></button>
         <div class="player-dots" id="playerPreview"></div>
+        <div class="name-reset-row">
+          <button type="button" class="name-reset" id="resetNamesBtn">↺ 이름 초기화</button>
+        </div>
       </div>
 
       <div class="group">
@@ -962,6 +1241,14 @@ body {
             <button type="button" class="sound-opt" data-sfx="chime">맑은 벨</button>
             <button type="button" class="sound-opt" data-sfx="pop">경쾌 팝</button>
             <button type="button" class="sound-opt" data-sfx="arcade">게임음</button>
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <div style="font-size:12px;font-weight:700;color:var(--quiet);margin-bottom:6px;">효과음 볼륨</div>
+          <div class="row-btns c3" id="volRow">
+            <button type="button" class="sound-opt" data-vol="normal">보통</button>
+            <button type="button" class="sound-opt" data-vol="loud">크게</button>
+            <button type="button" class="sound-opt active" data-vol="festival">페스타 최대</button>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -993,6 +1280,11 @@ body {
       <div class="circle-wrap">
         <svg class="ring-svg" id="ringSvg" viewBox="0 0 240 240" aria-hidden="true"></svg>
         <div class="color-circle" id="colorCircle">
+          <img class="cc-photo cc-photo-base" src="btn-3d-base.webp" width="512" height="512" alt="" aria-hidden="true" draggable="false" decoding="sync">
+          <img class="cc-photo cc-photo-pressed" src="btn-3d-pressed.webp" width="512" height="512" alt="" aria-hidden="true" draggable="false" decoding="sync">
+          <span class="cc-tint" aria-hidden="true"></span>
+          <span class="cc-bezel" aria-hidden="true"></span>
+          <span class="cc-dome" aria-hidden="true"></span>
           <div class="big-num" id="bigNum">30</div>
           <div class="status-msg" id="statusMsg" style="margin-top:6px;font-size:18px;padding:4px 14px;">진행 중</div>
         </div>
@@ -1117,6 +1409,45 @@ function isLightHex(hex) {
   return (0.299 * r + 0.587 * g + 0.114 * b) > 170;
 }
 
+function shadeHex(hex, amt) {
+  const h = String(hex || '').replace('#', '');
+  if (h.length !== 6) return hex;
+  const t = Math.max(-1, Math.min(1, Number(amt) || 0));
+  const out = [0, 2, 4].map(i => {
+    const v = parseInt(h.slice(i, i + 2), 16);
+    return Math.max(0, Math.min(255, Math.round(t >= 0 ? v + (255 - v) * t : v * (1 + t))));
+  });
+  return '#' + out.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+function hueOfHex(hex) {
+  const c = String(hex || '').replace('#', '');
+  if (c.length !== 6) return 0;
+  const r = parseInt(c.slice(0, 2), 16) / 255;
+  const g = parseInt(c.slice(2, 4), 16) / 255;
+  const b = parseInt(c.slice(4, 6), 16) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  if (d === 0) return 0;
+  let h;
+  if (mx === r) h = ((g - b) / d) % 6;
+  else if (mx === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  h *= 60; if (h < 0) h += 360;
+  return h;
+}
+
+// The untouched 3D artwork is already the bright player-red (hue ~0), so red players get the raw photo without tint.
+function isRedHex(hex) {
+  const c = String(hex || '').replace('#', '');
+  if (c.length !== 6) return false;
+  const r = parseInt(c.slice(0, 2), 16), g = parseInt(c.slice(2, 4), 16), b = parseInt(c.slice(4, 6), 16);
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  const l = (mx + mn) / 510;
+  const s = mx === mn ? 0 : (l > 0.5 ? (mx - mn) / (510 - mx - mn) : (mx - mn) / (mx + mn));
+  const h = hueOfHex(hex);
+  return (h <= 8 || h >= 352) && s >= 0.45;
+}
+
 /* ---------- 소유(Entitlement) 상태 ---------- */
 function isProductId(s) { return PRODUCT_IDS.includes(s); }
 
@@ -1152,7 +1483,13 @@ function hasUnlock6() {
   const o = effectiveOwned();
   return o.includes('unlock_6p') || o.includes('upgrade_4p_to_6p');
 }
-function maxPlayers() { return hasUnlock6() ? 6 : (hasUnlock4() ? 4 : 2); }
+/* v1.1: 결제 잠금은 Google Play 앱(결제 브리지가 실제로 로드된 경우)에서만 켠다.
+   개인 미니앱·웹 미리보기(web-preview)에서는 2~6인 전부 무료로 열린다. (?gate=1 은 QA용 강제) */
+function billingGateOn() {
+  try { if (new URLSearchParams(location.search).get('gate') === '1') return true; } catch {}
+  return Billing.mode() !== 'web-preview';
+}
+function maxPlayers() { if (!billingGateOn()) return 6; return hasUnlock6() ? 6 : (hasUnlock4() ? 4 : 2); }
 function clampCount(n) {
   n = Number(n);
   if (!Number.isFinite(n)) n = 2;
@@ -1315,13 +1652,15 @@ let editingColorIdx = null;
 let limitSec = Number(ls.get('bgt.sec', '30'));
 if (!Number.isFinite(limitSec)) limitSec = 30;
 limitSec = Math.min(300, Math.max(10, limitSec));
-let playerCount = clampCount(Number(ls.get('bgt.cnt', '2')));
+let playerCount = clampCount(Number(ls.get('bgt.cnt', billingGateOn() ? '2' : '4')));
 let soundOn = ls.get('bgt.sound', '1') !== '0';
 let vibOn = ls.get('bgt.vib', '1') !== '0';
 let switchSfx = ls.get('bgt.sfx', 'wood');
 if (!['wood', 'chime', 'pop', 'arcade'].includes(switchSfx)) switchSfx = 'wood';
 let timerShape = ls.get('bgt.shape', 'circle');
 if (!['circle', 'square', 'hex'].includes(timerShape)) timerShape = 'circle';
+let volumeLevel = ls.get('bgt.vol', 'festival');
+if (!['normal', 'loud', 'festival'].includes(volumeLevel)) volumeLevel = 'festival';
 
 let curIdx = 0;
 let remaining = limitSec;
@@ -1332,6 +1671,8 @@ let alarmId = null;
 let audioCtx = null;
 let wakeLock = null;
 let overMode = false;
+/* v1.1: 완주/제외 — true 이면 그 플레이어 차례를 자동 스킵 (게임 시작·리셋 시 전원 false) */
+let outFlags = new Array(6).fill(false);
 
 function ensureAudio() {
   try {
@@ -1343,7 +1684,33 @@ function ensureAudio() {
   } catch { return null; }
 }
 
-function tone(freq, dur, type = 'sine', gain = 0.25) {
+/* ---------- 효과음 (v1.1: 리미터 통과 · 약 3배 상향 0.80~0.95 · 볼륨 3단계) ---------- */
+const VOLUME_LEVELS = {
+  normal:   { label: '보통',       mul: 0.72 },
+  loud:     { label: '크게',       mul: 0.86 },
+  festival: { label: '페스타 최대', mul: 1.0 }
+};
+function volMul() { return (VOLUME_LEVELS[volumeLevel] || VOLUME_LEVELS.festival).mul; }
+
+/* 모든 소리가 거치는 리미터(DynamicsCompressor). 큰 gain도 찢어짐·클리핑 없이 최대 음량을 낸다. */
+function audioOut(ctx) {
+  if (!ctx.__bgtLimiter) {
+    try {
+      const lim = ctx.createDynamicsCompressor();
+      lim.threshold.setValueAtTime(-6, ctx.currentTime);
+      lim.knee.setValueAtTime(0, ctx.currentTime);
+      lim.ratio.setValueAtTime(20, ctx.currentTime);
+      lim.attack.setValueAtTime(0.001, ctx.currentTime);
+      lim.release.setValueAtTime(0.08, ctx.currentTime);
+      lim.connect(ctx.destination);
+      ctx.__bgtLimiter = lim;
+    } catch (e) { ctx.__bgtLimiter = ctx.destination; }
+  }
+  return ctx.__bgtLimiter;
+}
+function effGain(g) { return Math.max(0.0001, Math.min(0.98, g * volMul())); }
+
+function tone(freq, dur, type = 'sine', gain = 0.85) {
   if (!soundOn) return;
   const ctx = ensureAudio();
   if (!ctx) return;
@@ -1352,10 +1719,10 @@ function tone(freq, dur, type = 'sine', gain = 0.25) {
     const g = ctx.createGain();
     osc.type = type;
     osc.frequency.value = freq;
-    g.gain.setValueAtTime(gain, ctx.currentTime);
+    g.gain.setValueAtTime(effGain(gain), ctx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
     osc.connect(g);
-    g.connect(ctx.destination);
+    g.connect(audioOut(ctx));
     osc.start();
     osc.stop(ctx.currentTime + dur);
   } catch {}
@@ -1364,8 +1731,8 @@ function tone(freq, dur, type = 'sine', gain = 0.25) {
 function playSwitch() {
   if (switchSfx === 'chime') {
     // 맑은 벨 2음 (E5 → A5)
-    tone(659, 0.14, 'sine', 0.22);
-    setTimeout(() => tone(880, 0.18, 'sine', 0.18), 55);
+    tone(659, 0.16, 'sine', 0.90);
+    setTimeout(() => tone(880, 0.20, 'sine', 0.86), 55);
   } else if (switchSfx === 'pop') {
     // 경쾌 팝 상승음
     const ctx = ensureAudio();
@@ -1376,29 +1743,99 @@ function playSwitch() {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(320, ctx.currentTime);
         osc.frequency.exponentialRampToValueAtTime(860, ctx.currentTime + 0.09);
-        g.gain.setValueAtTime(0.26, ctx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
-        osc.connect(g); g.connect(ctx.destination);
-        osc.start(); osc.stop(ctx.currentTime + 0.12);
+        g.gain.setValueAtTime(effGain(0.92), ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+        osc.connect(g); g.connect(audioOut(ctx));
+        osc.start(); osc.stop(ctx.currentTime + 0.13);
       } catch {}
     }
   } else if (switchSfx === 'arcade') {
     // 경쾌 게임 버튼음 (C5 → E5 → G5)
-    tone(523, 0.06, 'triangle', 0.22);
-    setTimeout(() => tone(659, 0.06, 'triangle', 0.22), 45);
-    setTimeout(() => tone(784, 0.09, 'triangle', 0.22), 90);
+    tone(523, 0.07, 'triangle', 0.88);
+    setTimeout(() => tone(659, 0.07, 'triangle', 0.88), 45);
+    setTimeout(() => tone(784, 0.10, 'triangle', 0.90), 90);
   } else {
     // 보드게임 체스 시계/나무 말 '톡' 느낌 (기본)
-    tone(290, 0.045, 'triangle', 0.34);
-    setTimeout(() => tone(920, 0.03, 'sine', 0.14), 12);
+    tone(290, 0.055, 'triangle', 0.95);
+    setTimeout(() => tone(920, 0.045, 'sine', 0.85), 12);
   }
-  vib([28]);
+  vib([50]);
 }
-function playWarn() { tone(880, 0.11, 'square', 0.18); vib([45]); }
+
+// One bell-like note (sine fundamental + soft octave shimmer) scheduled at `at`
+function bellNote(ctx, freq, at, dur, peak) {
+  try {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, at);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(effGain(peak), at + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.001, at + dur);
+    osc.connect(g); g.connect(audioOut(ctx));
+    osc.start(at); osc.stop(at + dur + 0.02);
+    const o2 = ctx.createOscillator();
+    const g2 = ctx.createGain();
+    o2.type = 'sine';
+    o2.frequency.setValueAtTime(freq * 2, at);
+    g2.gain.setValueAtTime(0.0001, at);
+    g2.gain.exponentialRampToValueAtTime(effGain(peak * 0.3), at + 0.006);
+    g2.gain.exponentialRampToValueAtTime(0.001, at + dur * 0.55);
+    o2.connect(g2); g2.connect(audioOut(ctx));
+    o2.start(at); o2.stop(at + dur * 0.55 + 0.02);
+  } catch {}
+}
+
+// Opening "띠리링~": bright rising 3-note chime on the 30 button (C6 → E6 → G6, ~0.36s)
+function playOpeningChime() {
+  if (!soundOn) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const t0 = ctx.currentTime + 0.01;
+    const notes = [1046.5, 1318.5, 1568.0];
+    notes.forEach((f, i) => {
+      const at = t0 + i * 0.08;
+      const dur = i === notes.length - 1 ? 0.20 : 0.15;
+      bellNote(ctx, f, at, dur, i === notes.length - 1 ? 0.92 : 0.86);
+    });
+  } catch {}
+}
+
+// Settings button click: short crisp UI tick (~0.05s)
+function playClick() {
+  if (!soundOn) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const t0 = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(760, t0);
+    osc.frequency.exponentialRampToValueAtTime(1180, t0 + 0.038);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(effGain(0.82), t0 + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.048);
+    osc.connect(g); g.connect(audioOut(ctx));
+    osc.start(t0); osc.stop(t0 + 0.055);
+    const o2 = ctx.createOscillator();
+    const g2 = ctx.createGain();
+    o2.type = 'sine';
+    o2.frequency.setValueAtTime(2300, t0);
+    g2.gain.setValueAtTime(0.0001, t0);
+    g2.gain.exponentialRampToValueAtTime(effGain(0.80), t0 + 0.003);
+    g2.gain.exponentialRampToValueAtTime(0.001, t0 + 0.022);
+    o2.connect(g2); g2.connect(audioOut(ctx));
+    o2.start(t0); o2.stop(t0 + 0.03);
+  } catch {}
+}
+
+function playWarn() { tone(880, 0.12, 'square', 0.80); vib([50]); }
 function playBuzzer() {
-  tone(220, 0.22, 'sawtooth', 0.28);
-  setTimeout(() => tone(190, 0.24, 'sawtooth', 0.26), 240);
-  vib([180, 90, 180]);
+  tone(220, 0.22, 'sawtooth', 0.92);
+  setTimeout(() => tone(190, 0.24, 'sawtooth', 0.88), 240);
+  vib([260, 110, 260]); // 타임오버: 두 번 울림
 }
 function vib(pat) {
   if (!vibOn) return;
@@ -1482,19 +1919,20 @@ function renderColorPicker() {
 
 function syncPayHint() {
   const el = document.getElementById('payHint');
-  if (hasUnlock6()) { el.hidden = true; el.innerHTML = ''; return; }
+  if (!billingGateOn() || hasUnlock6()) { el.hidden = true; el.innerHTML = ''; return; }
   el.hidden = false;
   if (hasUnlock4()) {
     el.dataset.tier = 'upgrade';
-    el.innerHTML = `${LOCK_ICON_SVG}<span>3~4인 해제 사용 중 · 5~6인은 <b>1,000원 업그레이드</b>로 열 수 있어요</span>`;
+    el.innerHTML = `${LOCK_ICON_SVG}<span>3~4인 해제 사용 중 · 5~6인은 <b class="nw">1,000원 업그레이드</b>로 열 수 있어요</span>`;
   } else {
     el.dataset.tier = 'plans';
-    el.innerHTML = `${LOCK_ICON_SVG}<span>3인 이상은 프로 버전에서 해제 · 3~4인 <b>1,900원</b> / 5~6인 <b>2,900원</b></span>`;
+    el.innerHTML = `${LOCK_ICON_SVG}<span>3인 이상은 프로 버전에서 해제 · <span class="nw">3~4인 <b>1,900원</b></span> / <span class="nw">5~6인 <b>2,900원</b></span></span>`;
   }
 }
 
 function renderSetup() {
   if (editingColorIdx !== null && editingColorIdx >= playerCount) editingColorIdx = null;
+  document.getElementById('countRow').classList.toggle('free-mode', !billingGateOn());
 
   document.getElementById('secDisplay').textContent = `${limitSec}초`;
   document.querySelectorAll('.t-opt').forEach(b => b.classList.toggle('active', Number(b.dataset.sec) === limitSec));
@@ -1511,9 +1949,9 @@ function renderSetup() {
     b.setAttribute('aria-label', cnt === 2 ? '2인 (무료)' : (locked ? `${cnt}인 (프로 버전 잠금)` : `${cnt}인`));
   });
 
-  // PRO 배지
+  // PRO 배지 (결제 잠금이 켜진 Google Play 앱에서만)
   const proBadge = document.getElementById('proBadge');
-  proBadge.hidden = !hasUnlock4();
+  proBadge.hidden = !billingGateOn() || !hasUnlock4();
   proBadge.textContent = hasUnlock6() ? 'PRO · 6인' : 'PRO · 4인';
 
   syncPayHint();
@@ -1537,6 +1975,7 @@ function renderSetup() {
   st.classList.toggle('on', soundOn);
   document.querySelectorAll('#soundStyleRow .sound-opt').forEach(b => b.classList.toggle('active', b.dataset.sfx === switchSfx));
   document.querySelectorAll('#shapeRow .sound-opt').forEach(b => b.classList.toggle('active', b.dataset.shape === timerShape));
+  document.querySelectorAll('#volRow .sound-opt').forEach(b => b.classList.toggle('active', b.dataset.vol === volumeLevel));
   const vt = document.getElementById('vibToggle');
   vt.textContent = vibOn ? 'ON' : 'OFF';
   vt.classList.toggle('on', vibOn);
@@ -1746,38 +2185,65 @@ function startTurnTimer() {
   }, 1000);
 }
 
+function activeCount() {
+  let n = 0;
+  for (let i = 0; i < playerCount; i++) if (!outFlags[i]) n++;
+  return n;
+}
+function nextActiveIdx(from) {
+  for (let k = 1; k <= playerCount; k++) {
+    const i = (from + k) % playerCount;
+    if (!outFlags[i]) return i;
+  }
+  return -1;
+}
+
 function updatePlayUI() {
   const p = PLAYERS[curIdx];
   const zone = document.getElementById('tapZone');
   const cc = document.getElementById('colorCircle');
-  const circleBg = remaining <= 0 ? '#991B1B' : p.color;
+  const circleBg = remaining <= 0 && activeCount() > 1 ? '#991B1B' : p.color;
   cc.classList.toggle('shape-square', timerShape === 'square');
   cc.classList.toggle('shape-hex', timerShape === 'hex');
-  cc.style.backgroundColor = circleBg;
+  cc.style.setProperty('--pc', circleBg);
+  cc.style.setProperty('--pc-lt', shadeHex(circleBg, 0.30));
+  cc.style.setProperty('--pc-dk', shadeHex(circleBg, -0.42));
+  cc.style.setProperty('--pc-deep', shadeHex(circleBg, -0.74));
+  cc.style.setProperty('--tint', circleBg);
+  cc.classList.toggle('tint-off', isRedHex(circleBg));
+  cc.classList.toggle('timeover', remaining <= 0);
+  cc.style.backgroundColor = 'transparent';
   cc.style.color = isLightHex(circleBg) ? '#111318' : '#FFFFFF';
   const stBadge = document.getElementById('statusMsg');
   stBadge.style.background = isLightHex(circleBg) ? 'rgba(0,0,0,.14)' : 'rgba(0,0,0,.22)';
-  zone.classList.toggle('over', remaining <= 0 && !paused);
+
+  const onlyOne = activeCount() <= 1;
+  zone.classList.toggle('over', remaining <= 0 && !paused && !onlyOne);
 
   document.getElementById('turnBadge').textContent = `${p.name} 차례`;
   const big = document.getElementById('bigNum');
   const st = document.getElementById('statusMsg');
   const hint = document.getElementById('tapHint');
+  const nextIdx = nextActiveIdx(curIdx);
 
-  if (remaining > 0) {
+  if (onlyOne) {
+    big.textContent = '🏆';
+    st.textContent = paused ? '일시정지됨' : '우승!';
+    hint.textContent = `${p.name} 최종 우승! 🎉 새 게임은 '설정'에서`;
+  } else if (remaining > 0) {
     big.textContent = String(remaining);
     st.textContent = paused ? '일시정지됨' : (remaining <= 5 ? '곧 시간 종료!' : '진행 중');
-    hint.textContent = `끝나면 터치 → ${PLAYERS[(curIdx + 1) % playerCount].name} 차례`;
+    hint.textContent = `끝나면 터치 → ${PLAYERS[nextIdx].name} 차례`;
   } else {
     big.textContent = remaining === 0 ? '0' : `+${Math.abs(remaining)}`;
     st.textContent = paused ? '일시정지됨' : '시간 초과!';
-    hint.textContent = `터치해서 ${PLAYERS[(curIdx + 1) % playerCount].name} 차례로 넘기기`;
+    hint.textContent = `터치해서 ${PLAYERS[nextIdx].name} 차례로 넘기기`;
   }
 
-  const pct = remaining <= 0 ? 0 : Math.max(0, Math.min(100, (remaining / limitSec) * 100));
+  const pct = onlyOne ? 100 : (remaining <= 0 ? 0 : Math.max(0, Math.min(100, (remaining / limitSec) * 100)));
   const ringSvg = document.getElementById('ringSvg');
   if (ringSvg) {
-    const strokeCol = remaining <= 5 ? '#FF4D4F' : '#2EF2C9';
+    const strokeCol = (remaining <= 5 && !onlyOne) ? '#FF4D4F' : '#2EF2C9';
     if (timerShape === 'square') {
       ringSvg.classList.remove('rot');
       const P = 824;
@@ -1799,20 +2265,67 @@ function updatePlayUI() {
 
   const top = document.getElementById('topBar');
   top.innerHTML = PLAYERS.slice(0, playerCount).map((pl, idx) => {
-    const fg = idx === curIdx ? (isLightHex(pl.color) ? '#111318' : '#FFFFFF') : '';
-    return `<div class="p-chip ${idx === curIdx ? 'active' : ''}" style="${idx === curIdx ? `background:${pl.color};color:${fg}` : ''}">${escHtml(pl.name)}</div>`;
+    const isOut = !!outFlags[idx];
+    const isCur = idx === curIdx && !isOut;
+    const fg = isCur ? (isLightHex(pl.color) ? '#111318' : '#FFFFFF') : '';
+    return `<button type="button" class="p-chip ${isCur ? 'active' : ''} ${isOut ? 'out' : ''}" data-idx="${idx}" aria-pressed="${isOut ? 'true' : 'false'}" aria-label="${escHtml(pl.name)} ${isOut ? '완주 · 눌러서 복귀' : '완주/제외 전환'}" style="${isCur ? `background:${pl.color};color:${fg}` : ''}">${escHtml(pl.name)}${isOut ? '<span class="chip-tag">완주</span>' : ''}</button>`;
   }).join('');
+}
+
+/* v1.1: 완주/제외 토글 — 활성 1명만 남으면 우승 안내 */
+function finishByOneLeft() {
+  stopLoops();
+  paused = false;
+  document.getElementById('pauseBtn').textContent = '일시정지';
+  const winner = PLAYERS.find((pl, i) => i < playerCount && !outFlags[i]);
+  updatePlayUI();
+  toast(`🏆 ${winner ? winner.name : ''} 우승!`, 3200);
+  vib([60, 60, 140]);
+}
+
+function togglePlayerOut(idx) {
+  if (!running || idx < 0 || idx >= playerCount) return;
+  const wasOut = !!outFlags[idx];
+  if (!wasOut && activeCount() <= 1) { toast('마지막 남은 플레이어는 제외할 수 없어요'); return; }
+  outFlags[idx] = !outFlags[idx];
+  vib([20]);
+  if (wasOut) {
+    // 복귀
+    if (!timerId) startTurnTimer(); else updatePlayUI();
+    toast(`${PLAYERS[idx].name} 복귀! 이제 ${activeCount()}명`);
+    return;
+  }
+  if (activeCount() <= 1) {
+    // 방금 제외한 플레이어 덕분에 1명만 남음 → 우승 (현재 차례였으면 남은 1명으로 이동)
+    if (idx === curIdx) { const w = nextActiveIdx(idx); if (w >= 0) curIdx = w; }
+    finishByOneLeft();
+    return;
+  }
+  if (idx === curIdx) {
+    // 현재 차례가 완주/제외 → 다음 활성 플레이어로 자동 스킵
+    const nxt = nextActiveIdx(idx);
+    curIdx = nxt;
+    ensureAudio();
+    playSwitch();
+    startTurnTimer();
+    toast(`${PLAYERS[idx].name} 완주! ${PLAYERS[nxt].name} 차례로 넘어갑니다`, 2000);
+  } else {
+    updatePlayUI();
+    toast(`${PLAYERS[idx].name} 완주! 이제 ${activeCount()}명`, 1800);
+  }
 }
 
 let lastTapMs = 0;
 
 function nextPlayer() {
   const now = Date.now();
-  if (now - lastTapMs < 350) return;
+  if (now - lastTapMs < 150) return;
   lastTapMs = now;
   ensureAudio();
-  vib([20]);
-  curIdx = (curIdx + 1) % playerCount;
+  if (activeCount() <= 1) { toast('한 명만 남았어요! 🏆'); return; }
+  const nxt = nextActiveIdx(curIdx);
+  if (nxt < 0 || nxt === curIdx) return;
+  curIdx = nxt;
   const cc = document.getElementById('colorCircle');
   if (cc) {
     cc.classList.remove('pop');
@@ -1866,6 +2379,38 @@ document.querySelectorAll('#soundStyleRow .sound-opt').forEach(b => b.onclick = 
   ensureAudio();
   playSwitch();
 });
+document.querySelectorAll('#volRow .sound-opt').forEach(b => b.onclick = () => {
+  volumeLevel = b.dataset.vol;
+  ls.set('bgt.vol', volumeLevel);
+  soundOn = true;
+  ls.set('bgt.sound', '1');
+  renderSetup();
+  ensureAudio();
+  playSwitch();
+});
+
+// Settings window UI click sounds (turn-sfx preview buttons · volume row keep their own preview sound)
+document.addEventListener('click', (e) => {
+  const el = e.target instanceof Element ? e.target.closest('#setupScreen button, #cpBackdrop button') : null;
+  if (!el) return;
+  if (el.closest('#soundStyleRow') || el.closest('#volRow')) return;
+  if (el.id === 'soundToggle' || el.id === 'startBtn') return;
+  if (!soundOn) return;
+  playClick();
+}, true);
+
+// Reset player names to P1~Pn for the selected player count
+function resetPlayerNames() {
+  for (let i = 0; i < playerCount; i++) {
+    PLAYERS[i].name = `P${i + 1}`;
+    ls.set(`bgt.p${i}.name`, `P${i + 1}`);
+  }
+  renderSetup();
+  const josa = [2, 4, 5].includes(playerCount) ? '로' : '으로';
+  toast(`P1~P${playerCount}${josa} 초기화됐어요`, 1700);
+  vib([15]);
+}
+document.getElementById('resetNamesBtn').onclick = resetPlayerNames;
 document.querySelectorAll('#shapeRow .sound-opt').forEach(b => b.onclick = () => {
   timerShape = b.dataset.shape;
   ls.set('bgt.shape', timerShape);
@@ -1884,6 +2429,7 @@ document.getElementById('startBtn').onclick = () => {
   ensureAudio();
   playSwitch();
   curIdx = 0;
+  outFlags = new Array(6).fill(false);   // 새 게임: 완주/제외 전원 복원
   running = true;
   document.getElementById('setupScreen').classList.add('off');
   document.getElementById('playScreen').classList.add('on');
@@ -1891,10 +2437,41 @@ document.getElementById('startBtn').onclick = () => {
   startTurnTimer();
 };
 
-document.getElementById('tapZone').onclick = () => {
+// v1.1: #tapZone 은 pointerdown 즉시 반응(하단 버튼·상단 칩은 #tapZone 밖), debounce 150ms
+const tapZoneEl = document.getElementById('tapZone');
+let tapPressTimer = null;
+function releaseTapPress() {
+  const cc = document.getElementById('colorCircle');
+  if (!cc || !cc.classList.contains('btn-pressed')) return;
+  clearTimeout(tapPressTimer);
+  tapPressTimer = setTimeout(() => { document.getElementById('colorCircle')?.classList.remove('btn-pressed'); }, 140);
+}
+tapZoneEl.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (e.isPrimary === false) return;
+  if (e.target && e.target.closest && e.target.closest('.ctrl-bar, .top-bar, button.ctrl, .p-chip')) return;
+  if (!running || paused) return;
+  e.preventDefault();
+  const cc = document.getElementById('colorCircle');
+  if (cc) { clearTimeout(tapPressTimer); cc.classList.add('btn-pressed'); }
+  nextPlayer();
+});
+tapZoneEl.addEventListener('pointerup', releaseTapPress);
+tapZoneEl.addEventListener('pointercancel', releaseTapPress);
+tapZoneEl.addEventListener('pointerleave', releaseTapPress);
+// 키보드/보조기술 클릭(e.detail === 0)만 폴백 처리 (포인터 클릭과 이중 실행 방지)
+tapZoneEl.addEventListener('click', (e) => {
+  if (e.detail !== 0) return;
   if (!running || paused) return;
   nextPlayer();
-};
+});
+
+// 상단 플레이어 칩: 탭하면 완주/제외 전환(다시 탭하면 복귀)
+document.getElementById('topBar').addEventListener('click', (e) => {
+  const chip = e.target.closest ? e.target.closest('.p-chip') : null;
+  if (!chip || !running) return;
+  togglePlayerOut(Number(chip.dataset.idx));
+});
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && running) {
@@ -1914,12 +2491,19 @@ document.getElementById('resetTurnBtn').onclick = (e) => {
   e.stopPropagation();
   ensureAudio();
   playSwitch();
+  if (activeCount() <= 1) {
+    // 우승 확정 상태에서 리셋 → 전원 활성 복원(새 게임)
+    outFlags = new Array(6).fill(false);
+    curIdx = 0;
+    toast('전원 복원! 새 게임을 시작합니다', 1800);
+  }
   startTurnTimer();
 };
 
 document.getElementById('backSetupBtn').onclick = (e) => {
   e.stopPropagation();
   running = false;
+  outFlags = new Array(6).fill(false);
   stopLoops();
   unlockWake();
   document.getElementById('playScreen').classList.remove('on');
@@ -1960,6 +2544,42 @@ document.addEventListener('keydown', (e) => {
     else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); first.focus(); }
   }
 });
+
+
+/* Opening splash: the 30 buzzer button itself starts the setup screen */
+let splashClosed = false;
+let splashPressAt = 0;
+const splashBtnEl = document.getElementById('splashStart');
+splashBtnEl.addEventListener('pointerdown', () => {
+  if (splashClosed) return;
+  splashPressAt = Date.now();
+  splashBtnEl.classList.add('pressing');
+  try { navigator.vibrate?.(20); } catch {}
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => splashBtnEl.addEventListener(ev, () => {
+  if (!splashClosed) splashBtnEl.classList.remove('pressing');
+}));
+function startFromSplash() {
+  if (splashClosed) return;
+  splashClosed = true;
+  ensureAudio();
+  playOpeningChime();
+  if (Date.now() - splashPressAt > 500) { try { navigator.vibrate?.(20); } catch {} }
+  const splash = document.getElementById('splashScreen');
+  splashBtnEl.classList.remove('pressing');
+  splashBtnEl.classList.add('pressed');
+  // hold the pressed artwork briefly (딸깍), then fade out to the setup screen
+  setTimeout(() => {
+    splash.classList.add('closing');
+    setTimeout(() => {
+      splash.classList.add('gone');
+      splash.setAttribute('aria-hidden', 'true');
+      renderSetup();
+      try { splashBtnEl.blur(); } catch {}
+    }, 270);
+  }, 190);
+}
+splashBtnEl.onclick = startFromSplash;
 
 /* 숨김 DEV 바 (?dev=1 일 때만 표시) */
 (function initDevBar() {

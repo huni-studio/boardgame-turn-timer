@@ -85,6 +85,59 @@ def main():
     GRADLE.write_text(s, encoding="utf-8")
     print("OK: android/app/build.gradle 갱신 완료")
 
+    patch_keep_screen_on()
+
+
+
+# ---------------------------------------------------------------------------
+# v1.1: android 네이티브 화면 꺼짐 방지 (FLAG_KEEP_SCREEN_ON) 이중화
+# ---------------------------------------------------------------------------
+KEEP_SCREEN_ON_ACTIVITY = """package {pkg};
+
+import android.os.Bundle;
+import android.view.WindowManager;
+
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {{
+    @Override
+    public void onCreate(Bundle savedInstanceState) {{
+        super.onCreate(savedInstanceState);
+        // FLAG_KEEP_SCREEN_ON: 웹뷰 wakeLock 이 풀려도 타이머 화면이 꺼지지 않게 네이티브로 이중 차단
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }}
+}}
+"""
+
+
+def patch_keep_screen_on():
+    """MainActivity.java 에 FLAG_KEEP_SCREEN_ON 추가 (이미 있으면 유지)."""
+    hits = list(pathlib.Path("android/app/src/main/java").glob("**/MainActivity.java"))
+    if not hits:
+        print("WARN: MainActivity.java 를 찾지 못해 KEEP_SCREEN_ON 패치를 건너뜀")
+        return
+    target = hits[0]
+    src = target.read_text(encoding="utf-8")
+    if "FLAG_KEEP_SCREEN_ON" in src:
+        print("skip: MainActivity 이미 FLAG_KEEP_SCREEN_ON 적용됨")
+        return
+    m = re.search(r"package\s+([\w.]+);", src)
+    pkg = m.group(1) if m else "com.huni681.boardgametimer"
+    if "onCreate" not in src:
+        target.write_text(KEEP_SCREEN_ON_ACTIVITY.format(pkg=pkg), encoding="utf-8")
+        print("patched: MainActivity FLAG_KEEP_SCREEN_ON 추가")
+        return
+    # onCreate 가 이미 있는 경우: super.onCreate(...) 다음 줄에 한 줄 삽입 + import 추가
+    src2 = src.replace("import android.os.Bundle;", "import android.os.Bundle;\nimport android.view.WindowManager;", 1) if "import android.os.Bundle;" in src else src
+    if "import android.view.WindowManager;" not in src2:
+        src2 = src2.replace("import com.getcapacitor.BridgeActivity;", "import android.view.WindowManager;\n\nimport com.getcapacitor.BridgeActivity;", 1)
+    src2 = re.sub(
+        r"(super\.onCreate\([^)]*\);?)",
+        r"\1\n        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);",
+        src2, count=1,
+    )
+    target.write_text(src2, encoding="utf-8")
+    print("patched: MainActivity onCreate 에 FLAG_KEEP_SCREEN_ON 삽입")
 
 if __name__ == "__main__":
     main()
