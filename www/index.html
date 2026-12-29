@@ -100,6 +100,8 @@ button { font-family: inherit; }
 .row-btns { display: grid; gap: 6px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .row-btns.c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .row-btns.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.row-btns.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#modeRow .sound-opt { padding: 0 4px; white-space: nowrap; }
 .sound-opt {
   appearance: none;
   border: 0;
@@ -973,6 +975,55 @@ body {
 .p-chip.rank2 .chip-tag.rank { background: rgba(203, 213, 225, .24); color: #E2E8F0; }
 .p-chip.rank3 .chip-tag.rank { background: rgba(217, 119, 6, .26); color: #FCD34D; }
 .p-chip.last .chip-tag.rank { background: rgba(244, 63, 94, .28); color: #FFC2CC; }
+/* 선 플레이어 배지 · 턴 표기 (v1.5.0) */
+.play-meta {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 0;
+}
+.meta-pill {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .10);
+  color: #EAF6FF;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  padding: 0 14px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 46vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+button.meta-pill {
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .14);
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+button.meta-pill:active {
+  transform: translateY(2px);
+  box-shadow: none;
+  background: rgba(46, 242, 201, .22);
+  border-color: rgba(46, 242, 201, .55);
+}
+.meta-pill.turn-pill {
+  min-width: 62px;
+  color: rgba(234, 246, 255, .82);
+}
+.meta-pill.turn-pill.live {
+  background: rgba(46, 242, 201, .20);
+  border-color: rgba(46, 242, 201, .5);
+  color: #9FF7E4;
+}
 /* v1.1.1 완주/제외 발견성: 칩 바 아래 한 줄 안내 */
 .chip-hint {
   flex: 0 0 auto;
@@ -995,7 +1046,7 @@ body {
 .fanfare-again:active { transform: translateY(2px); box-shadow: 0 1px 0 #1B1708; }
 /* v1.3.0: 1등 축하 배너 · 최종 순위표 (fixed 오버레이 — 레이아웃 흔들림 0) */
 .win-banner {
-  position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 98px);
+  position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 136px);
   transform: translate(-50%, -8px); opacity: 0; pointer-events: none;
   z-index: 60; max-width: calc(100% - 28px);
   padding: 11px 20px; border-radius: 18px; text-align: center;
@@ -1005,6 +1056,12 @@ body {
   transition: opacity 220ms ease, transform 220ms ease;
 }
 .win-banner.show { opacity: 1; transform: translate(-50%, 0); }
+/* v1.4.0: 파산 모드 첫 탈락(꼴찌 확정) 배너 — 붉은 톤 */
+.win-banner.bankrupt {
+  background: linear-gradient(180deg, #E11D48 0%, #9F1239 100%);
+  color: #FFFFFF;
+  box-shadow: 0 5px 0 #5B0A20, 0 14px 30px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .3);
+}
 .win-banner .wb-title { font-size: 19px; font-weight: 900; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .win-banner .wb-sub { margin-top: 2px; font-size: 12px; font-weight: 800; opacity: .82; }
 
@@ -1083,14 +1140,479 @@ body.banner-on .toast { bottom: calc(var(--banner-h) + 98px + env(safe-area-inse
   .name-reset-row { margin-top: 4px; }
   .setup-foot { padding: 5px 14px calc(10px + env(safe-area-inset-bottom)); }
 }
+
+/* ===== v1.4.0: 완주 방식 토글 추가 — 360x780·390x844 설정 화면 스크롤 없이 한 화면 유지용 압축 ===== */
+.setup-body { padding: 4px 12px 2px; }
+.setup-head { margin-bottom: 4px; }
+.setup-avatar { width: 42px; height: 42px; flex-basis: 42px; }
+.setup-head-txt h1 { font-size: 21px; }
+.group { padding: 5px 11px; margin-bottom: 4px; }
+.g-label { margin-bottom: 3px; }
+.opt { min-height: 38px; }
+.sound-opt { min-height: 38px; }
+.pdot { min-height: 36px; padding: 4px 6px; }
+.adj { margin-top: 3px; }
+.adj-btn { min-height: 34px; }
+.player-dots { margin-top: 4px; gap: 6px; }
+.name-reset-row { margin-top: 2px; }
+.name-reset { min-height: 36px; }
+.toggle-row { min-height: 36px !important; }
+
+/* ===== v1.5.1: 6가지 UI 다듬기 ===== */
+/* 1·2. 플레이어 칩 + 초기화 도구 — 4인은 마지막 줄에 'P4 | 이름 초기화 | 색상 초기화'가 한 줄로,
+   그 외 인원은 칩 아래 2버튼 한 줄로 배치 */
+.player-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
+.player-grid .player-dots { display: contents; }
+.player-grid .pdot { margin: 0; }
+.reset-tools { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; min-width: 0; }
+.reset-tools.inline { grid-column: span 2; }
+.reset-tools .name-reset { width: 100%; min-width: 0; padding: 0 6px; font-size: 12.5px; gap: 4px; justify-content: center; white-space: nowrap; overflow: hidden; }
+/* 3. 타이머 모양(원형/사각/육각) 앞 도형 아이콘 — 크고 또렷하게, 가로·세로 중앙 정렬 */
+#shapeRow .sound-opt.shape-opt { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; }
+.shape-ico { width: 20px; height: 20px; flex: 0 0 20px; display: inline-flex; align-items: center; justify-content: center; }
+.shape-ico svg { width: 100%; height: 100%; display: block; fill: currentColor; }
+/* 5. 선 · 턴 미니멀 pill (균일 높이·대칭 정렬, 숫자 강조) */
+.play-meta { gap: 8px; padding: 8px 12px 2px; }
+.meta-pill {
+  border: 1px solid rgba(125, 200, 255, .26);
+  background: linear-gradient(180deg, #17395B 0%, #0C2339 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 2px 6px rgba(0, 0, 0, .28);
+  color: #EAF6FF;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0;
+  padding: 0 12px;
+  min-height: 44px;
+  gap: 5px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.meta-pill .mp-lbl { font-size: 12px; font-weight: 700; color: rgba(214, 235, 255, .72); letter-spacing: 0; }
+.meta-pill .mp-val { font-size: 17px; font-weight: 900; color: #FFFFFF; letter-spacing: -.02em; }
+.meta-pill.starter { min-width: 96px; cursor: pointer; }
+button.meta-pill { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 3px 0 #030F1B, 0 4px 8px rgba(0, 0, 0, .3); }
+button.meta-pill:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 1px 0 #030F1B; background: linear-gradient(180deg, #1B4A72 0%, #0E2A44 100%); border-color: rgba(46, 242, 201, .5); }
+.meta-pill.turn-pill { min-width: 96px; }
+.meta-pill.turn-pill.live { background: linear-gradient(180deg, #12463F 0%, #0A2B28 100%); border-color: rgba(46, 242, 201, .55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 0 12px rgba(46, 242, 201, .16); }
+.meta-pill.turn-pill.live .mp-val { color: #5CF5D8; }
+.meta-pill.turn-pill.live .mp-lbl { color: rgba(159, 247, 228, .82); }
+/* 6. 칩 탭 힌트: 짧고 은은한 1줄 */
+.chip-hint { padding: 4px 8px 2px; font-size: 11px; font-weight: 700; letter-spacing: .02em; color: rgba(180, 220, 240, .58); }
+/* 4. 3D 버튼 아래 '끝나면 누구 차례' 문구 제거 — 결과 안내가 있을 때만 표시 */
+.tap-hint[hidden] { display: none; }
+
+/* ===== v1.6.0: 디자인 전면 다듬기 =====
+   1) 상단 칩: 균일 높이·일정 간격·겹침 0 (scale 제거, 테두리·광택·섀도우로만 현재 차례 강조)
+   2) 우승자 골드 / 완주 에메랄드·슬레이트 / 파산 어두운 반투명 / N등 꼴찌 로즈
+   3) 선·턴: 배경·테두리·그림자 없는 슬림 텍스트 인라인 바 (터치 영역 44px 유지)
+   4) 설정 초기화 버튼: 칩 아래 조용한 아웃라인 보조 버튼 1줄 */
+.top-bar {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px 12px 6px;
+  align-items: stretch;
+}
+.top-bar .p-chip {
+  flex: none; width: 100%; max-width: none; min-width: 0;
+  height: 52px; padding: 4px 3px;
+  margin: 0; border-radius: 12px;
+  border: 1.5px solid rgba(125, 200, 255, .16);
+  background: linear-gradient(180deg, #1B3D5E 0%, #112A45 100%);
+  color: rgba(214, 235, 255, .80);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 2px 6px rgba(0, 0, 0, .28);
+  font-size: 13.5px; font-weight: 800;
+  gap: 1px; line-height: 1.12;
+  justify-content: center; align-items: center;
+  transform: none !important;
+  opacity: 1; filter: none;
+  overflow: hidden;
+  transition: box-shadow 140ms ease, background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.top-bar .p-chip .chip-name { font-size: 13.5px; font-weight: 800; line-height: 1.15; max-width: 100%; }
+.top-bar .p-chip .chip-mark {
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  font-size: 11px; font-weight: 800; line-height: 1.15; letter-spacing: -.02em;
+  min-height: 14px; opacity: .42; color: #BFE3FF;
+}
+.top-bar .p-chip .chip-trophy { width: 14px; height: 14px; flex: 0 0 14px; display: inline-flex; }
+.top-bar .p-chip .chip-trophy svg { width: 100%; height: 100%; display: block; fill: currentColor; }
+
+/* 현재 차례: scale 없이 흰 테두리 + 광택 + 외곽 글로우 */
+.top-bar .p-chip.active {
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow:
+    0 0 0 2px #FFFFFF,
+    0 0 0 4.5px rgba(255, 255, 255, .22),
+    0 6px 16px rgba(0, 0, 0, .45),
+    inset 0 1px 0 rgba(255, 255, 255, .5),
+    inset 0 -8px 12px rgba(0, 0, 0, .22);
+}
+.top-bar .p-chip.active .chip-mark { opacity: 1; color: inherit; font-size: 11.5px; font-weight: 900; }
+
+/* 우승자(1등): 선명한 골드 그라데이션 + 짙은 남색/검정 굵은 글씨 */
+.top-bar .p-chip.rank1 {
+  background: linear-gradient(180deg, #FFF08A 0%, #FBD02B 44%, #E0A50A 100%);
+  color: #1B1500;
+  border-color: #FFF3B0;
+  box-shadow:
+    0 0 0 1.5px #FFE45C,
+    0 0 18px rgba(250, 204, 21, .5),
+    0 5px 12px rgba(0, 0, 0, .42),
+    inset 0 1px 0 rgba(255, 255, 255, .8),
+    inset 0 -7px 10px rgba(120, 72, 0, .28);
+}
+.top-bar .p-chip.rank1 .chip-name { color: #2A1E00; font-weight: 900; }
+.top-bar .p-chip.rank1 .chip-mark {
+  opacity: 1; color: #1B1500; font-size: 13.5px; font-weight: 900; letter-spacing: -.03em; gap: 2px;
+}
+.top-bar .p-chip.rank1 .chip-trophy { width: 15px; height: 15px; flex-basis: 15px; }
+
+/* 완주(1등 외): 차분한 에메랄드·슬레이트 톤 */
+.top-bar .p-chip.done {
+  background: linear-gradient(180deg, #1D4A45 0%, #12322F 100%);
+  color: #C9F7E7;
+  border-color: rgba(110, 231, 183, .42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 2px 6px rgba(0, 0, 0, .3);
+}
+.top-bar .p-chip.done .chip-name { color: #DDFFF3; font-weight: 800; }
+.top-bar .p-chip.done .chip-mark { opacity: 1; color: #6EE7B7; font-size: 11.5px; font-weight: 900; }
+
+/* N등 꼴찌: 빨강/로즈 포인트로 명확하게 */
+.top-bar .p-chip.last {
+  background: linear-gradient(180deg, #4C1325 0%, #2A0A15 100%);
+  color: #FFD3DB;
+  border-color: #FB7185;
+  box-shadow: 0 0 0 1.5px rgba(251, 113, 133, .55), 0 0 14px rgba(244, 63, 94, .3), 0 4px 10px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+.top-bar .p-chip.last .chip-name { color: #FFE4E9; font-weight: 800; }
+.top-bar .p-chip.last .chip-mark { opacity: 1; color: #FFB3C0; font-size: 11.5px; font-weight: 900; }
+
+/* 파산(먼저 나가면 꼴찌 모드): 어두운 반투명 톤 + 분명한 파산 라벨 */
+.top-bar .p-chip.bankrupt:not(.last) {
+  background: rgba(3, 10, 20, .62);
+  color: rgba(176, 196, 216, .82);
+  border-color: rgba(148, 163, 184, .28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+.top-bar .p-chip.bankrupt:not(.last) .chip-name { color: rgba(190, 208, 226, .82); font-weight: 800; }
+.top-bar .p-chip.bankrupt:not(.last) .chip-mark { opacity: 1; color: #CBD5E1; font-size: 11.5px; font-weight: 900; }
+
+/* 5~6인: 좁은 칩 폭에 맞춰 라벨 축소 */
+.top-bar[data-n="5"] .p-chip, .top-bar[data-n="6"] .p-chip { font-size: 12px; border-radius: 11px; }
+.top-bar[data-n="5"] .p-chip .chip-name, .top-bar[data-n="6"] .p-chip .chip-name { font-size: 12px; }
+.top-bar[data-n="5"] .p-chip .chip-mark, .top-bar[data-n="6"] .p-chip .chip-mark { font-size: 10px; letter-spacing: -.04em; gap: 2px; }
+.top-bar[data-n="5"] .p-chip.rank1 .chip-mark, .top-bar[data-n="6"] .p-chip.rank1 .chip-mark { font-size: 12px; }
+.top-bar[data-n="5"] .p-chip.rank1 .chip-trophy, .top-bar[data-n="6"] .p-chip.rank1 .chip-trophy { width: 12px; height: 12px; flex-basis: 12px; }
+
+/* 3. 선 · 턴: 배경·테두리·그림자 없는 슬림 텍스트 인라인 바 */
+.play-meta {
+  flex: 0 0 auto;
+  display: flex; justify-content: center; align-items: center;
+  gap: 4px; padding: 0 12px; height: 44px;
+}
+.meta-link, .meta-turn {
+  appearance: none; border: 0; background: transparent; box-shadow: none;
+  font: inherit; color: #EAF6FF;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  height: 44px; padding: 0 8px; border-radius: 10px;
+  line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums;
+  min-width: 0; max-width: none; white-space: nowrap;
+}
+.meta-link { cursor: pointer; transition: background 120ms ease; }
+.meta-link:active { background: rgba(46, 242, 201, .14); }
+.meta-link .mp-lbl, .meta-turn .mp-lbl { font-size: 13px; font-weight: 700; color: rgba(214, 235, 255, .72); letter-spacing: 0; }
+.meta-link .mp-val, .meta-turn .mp-val { font-size: 16px; font-weight: 900; color: #FFFFFF; letter-spacing: -.02em; }
+.meta-link .mp-caret { width: 10px; height: 10px; flex: 0 0 10px; color: rgba(214, 235, 255, .5); margin-left: 1px; }
+.meta-sep { color: rgba(214, 235, 255, .38); font-size: 14px; font-weight: 800; line-height: 1; user-select: none; }
+.meta-turn.live .mp-val { color: #5CF5D8; }
+.meta-turn.live .mp-lbl { color: rgba(159, 247, 228, .85); }
+
+/* 4. 설정: 플레이어 칩은 항상 대칭 한 줄, 초기화 2버튼은 칩 아래 조용한 1줄 */
+.player-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+  gap: 6px; margin-top: 5px; align-items: stretch;
+}
+.player-grid .player-dots { display: contents; }
+.player-grid .pdot { margin: 0; padding: 4px 4px; min-height: 36px; height: 38px; font-size: 13px; }
+.player-grid .pdot-left { gap: 4px; }
+.player-grid .pdot i { width: 13px; height: 13px; flex: 0 0 13px; }
+.player-grid[data-n="5"] .pdot, .player-grid[data-n="6"] .pdot { font-size: 11.5px; gap: 3px; padding: 4px 2px; }
+.player-grid[data-n="5"] .pdot-left, .player-grid[data-n="6"] .pdot-left { gap: 3px; }
+.player-grid[data-n="5"] .pdot i, .player-grid[data-n="6"] .pdot i { width: 11px; height: 11px; flex-basis: 11px; }
+.reset-tools, .reset-tools.inline { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 3px; }
+.reset-tools .name-reset {
+  width: 100%; min-width: 0; min-height: 36px; padding: 0 8px;
+  border: 1px solid rgba(125, 200, 255, .22);
+  background: rgba(4, 16, 28, .32);
+  color: rgba(214, 235, 255, .78);
+  font-size: 12.5px; font-weight: 800; gap: 4px; justify-content: center;
+  white-space: nowrap; overflow: hidden; box-shadow: none;
+}
+.reset-tools .name-reset:active { background: rgba(46, 242, 201, .12); border-color: rgba(46, 242, 201, .45); }
+
+/* 결과 화면 큰 글자(꼴찌) · 우승 트로피 SVG */
+.big-num.word { font-size: clamp(52px, 14.5vw, 88px) !important; letter-spacing: -.05em; margin-top: 0; }
+/* v1.5.3: 꼴찌 큰 글씨를 3D 버튼 윗면(돔)의 수직·수평 정중앙에 정렬.
+   아트워크의 돔 윗면 중심이 이미지 중앙보다 위(원형 -8.98%, 사각 -5.85%, 육각 -3.42%)·왼쪽(원형 -0.88%)에
+   있고, 글자 잉크도 요소 중심보다 약 0.053em 아래에 그려지므로 함께 보정. 진행 중 숫자(30) 레이아웃은 변경 없음. */
+.color-circle:not(.shape-square):not(.shape-hex) .big-num.word {
+  transform: translate(calc(var(--photo-w) * -0.0088), calc(var(--photo-w) * -0.0898 - 0.053em)) perspective(520px) rotateX(7deg);
+}
+.color-circle.shape-square .big-num.word {
+  transform: translate(calc(var(--photo-w) * 0.001), calc(var(--photo-w) * -0.0585 - 0.053em));
+}
+.color-circle.shape-hex .big-num.word {
+  transform: translate(calc(var(--photo-w) * -0.001), calc(var(--photo-w) * -0.0342 - 0.053em));
+}
+.tap-zone:active .color-circle:not(.shape-square):not(.shape-hex) .big-num.word,
+.color-circle.btn-pressed:not(.shape-square):not(.shape-hex) .big-num.word {
+  transform: translate(calc(var(--photo-w) * -0.0088), calc(var(--photo-w) * -0.0898 - 0.053em)) perspective(520px) rotateX(7deg) translateY(2px) scale(.96);
+}
+.big-num .big-trophy { width: clamp(96px, 27vw, 150px); height: auto; display: block; margin: 0 auto; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .5)); }
+
+/* =====================================================================
+   v15.0 설정 화면 전면 개편 — 확정 시안 (2026-12-29)
+   · 재생 버튼 없음: 상단 물음표·톱니 아이콘 0개, 컬러 이모지 0개(전부 인라인 SVG)
+   · 플레이 화면(.play) 스타일은 이 블록의 영향을 받지 않는다
+   ===================================================================== */
+.setup .setup-body { padding: 6px 12px 8px; }
+.setup .setup-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.setup .setup-logo { width: 46px; height: 46px; flex: 0 0 46px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .45)); }
+.setup .setup-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.setup .setup-head-txt { min-width: 0; flex: 1; }
+.setup .setup-head-txt h1 { margin: 0 0 2px; font-size: 20px; font-weight: 900; letter-spacing: -.02em; line-height: 1.15; color: #FFFFFF; white-space: nowrap; }
+.setup .setup-head-txt .sub { margin: 0; font-size: 11.5px; font-weight: 700; color: rgb(142 220 255 / .94); letter-spacing: -.01em; line-height: 1.2; white-space: nowrap; }
+
+.setup .group { padding: 8px 10px; border-radius: 16px; margin-bottom: 6px; }
+.setup .g-label {
+  display: flex; align-items: center; gap: 6px;
+  margin: 0 0 5px; font-size: 12.5px; font-weight: 800; color: #EAF7FF; line-height: 1.1; letter-spacing: -.01em; min-width: 0;
+}
+.setup .g-label > span:not(.g-ico):not(.g-hint):not(.g-sub) { white-space: nowrap; }
+.setup .g-ico { width: 17px; height: 17px; flex: 0 0 17px; display: inline-flex; align-items: center; justify-content: center; color: #BFE9FF; }
+.setup .g-ico svg { width: 100%; height: 100%; display: block; fill: currentColor; }
+.setup .g-sub { font-size: 11px; font-weight: 700; color: rgba(214, 235, 255, .66); }
+.setup .g-hint {
+  margin-left: auto; flex: 0 0 auto;
+  font-size: 10.5px; font-weight: 800; color: rgba(214, 235, 255, .78);
+  border: 1px solid rgba(125, 200, 255, .26); border-radius: 999px;
+  padding: 4px 9px; line-height: 1; background: rgba(4, 16, 28, .3); white-space: nowrap;
+}
+.setup .g-pill {
+  margin-left: auto; flex: 0 0 auto; position: relative;
+  appearance: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px;
+  border: 1px solid rgba(125, 200, 255, .32); border-radius: 999px;
+  background: linear-gradient(180deg, #1E4267 0%, #122C49 100%);
+  color: #EAF7FF; font: inherit; font-size: 11px; font-weight: 800;
+  padding: 5px 10px; line-height: 1; white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 2px 4px rgba(0, 0, 0, .3);
+}
+.setup .g-pill::after { content: ''; position: absolute; inset: -8px -4px; }
+.setup .g-pill svg { width: 11px; height: 11px; flex: 0 0 11px; display: block; fill: currentColor; }
+.setup .g-pill:active { transform: translateY(1px); background: linear-gradient(180deg, #24517C 0%, #143453 100%); }
+
+/* 카드 1 · 제한 시간 */
+.setup .t-opt { min-height: 38px; border-radius: 10px; font-size: 14.5px; }
+.setup .adj { gap: 8px; margin-top: 4px; }
+.setup .adj-btn { flex: 0 0 86px; min-width: 0; min-height: 42px; padding: 0; border-radius: 999px; font-size: 14.5px; }
+.setup .adj-val {
+  flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: center; gap: 2px;
+  font-size: 34px; font-weight: 900; line-height: 1; letter-spacing: -.03em;
+  color: var(--accent); text-shadow: 0 0 18px rgba(46, 242, 201, .32);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.setup .adj-val .adj-unit { font-size: 19px; font-weight: 900; letter-spacing: -.02em; }
+
+/* 카드 2 · 플레이 인원 */
+.setup .p-opt { min-height: 38px; font-size: 14.5px; }
+
+/* 카드 3 · 플레이어 칩 */
+.setup .player-grid { display: block; margin: 0; }
+.setup .player-dots { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 6px; margin: 0; }
+.setup .player-dots[data-n="5"], .setup .player-dots[data-n="6"] { display: flex; flex-wrap: wrap; justify-content: center; row-gap: 5px; }
+.setup .player-dots[data-n="5"] .pdot, .setup .player-dots[data-n="6"] .pdot { flex: 0 0 calc((100% - 12px) / 3); height: 35px; min-height: 35px; padding: 2px 8px 2px 2px; }
+.setup .player-dots .pdot {
+  position: relative;
+  display: flex; align-items: center; gap: 0;
+  height: 40px; min-height: 40px; padding: 3px 8px 3px 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 200, 255, .24);
+  background: linear-gradient(180deg, #1C3F62 0%, #112B46 100%);
+  color: #EAF7FF; font: inherit; font-size: 13px; font-weight: 800;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 2px 5px rgba(0, 0, 0, .3);
+  min-width: 0; overflow: hidden; white-space: nowrap; transform: none;
+}
+.setup .player-dots .pdot:active { transform: translateY(1px); }
+.setup .player-dots .pdot i {
+  width: 24px; height: 24px; flex: 0 0 24px; border-radius: 999px; display: inline-block;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .3), inset 0 2px 3px rgba(255, 255, 255, .3), inset 0 -2px 4px rgba(0, 0, 0, .3);
+}
+.setup .player-dots .pdot .pdot-name { flex: 1; min-width: 0; padding: 0 2px 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+
+/* 카드 4 · 게임 방식 */
+.setup .mode-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.setup .mode-card {
+  appearance: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 54px; padding: 8px 6px; border-radius: 13px;
+  border: 1px solid rgba(125, 200, 255, .24);
+  background: linear-gradient(180deg, #1E4267 0%, #122C49 100%);
+  color: #EAF7FF; font: inherit;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 3px 0 rgba(3, 15, 27, .85), 0 5px 10px rgba(0, 0, 0, .28);
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+.setup .mode-card:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(3, 15, 27, .85); }
+.setup .mode-card.active {
+  border-color: rgba(255, 255, 255, .5);
+  background: linear-gradient(180deg, #5AF8DC 0%, #1ECFA9 100%);
+  color: #04241D;
+  box-shadow: 0 3px 0 var(--accent-edge), 0 0 16px rgba(46, 242, 201, .32), inset 0 1px 0 rgba(255, 255, 255, .55);
+}
+.setup .mode-card.active:active { box-shadow: 0 1px 0 var(--accent-edge); }
+.setup .mode-ico { width: 26px; height: 26px; flex: 0 0 26px; display: inline-flex; }
+.setup .mode-ico svg { width: 100%; height: 100%; display: block; fill: currentColor; }
+.setup .mode-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; text-align: left; }
+.setup .mode-name { font-size: 14px; font-weight: 900; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap; }
+.setup .mode-sub { font-size: 10.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.15; opacity: .8; white-space: nowrap; }
+
+/* 하단 2분할 */
+.setup .split-row { display: grid; grid-template-columns: minmax(0, .93fr) minmax(0, 1.17fr); gap: 6px; margin-bottom: 6px; align-items: stretch; }
+.setup .split-row .group { display: flex; flex-direction: column; padding: 8px 8px; margin-bottom: 0; min-width: 0; }
+.setup .split-row .g-label { margin-bottom: 5px; }
+.setup #shapeRow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; flex: 1; min-width: 0; }
+.setup #shapeRow .sound-opt.shape-opt {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  min-height: 64px; height: 100%; padding: 6px 1px;
+  border-radius: 11px; font-size: 11.5px; font-weight: 800; white-space: nowrap;
+}
+.setup #shapeRow .shape-ico { width: 24px; height: 24px; flex: 0 0 24px; }
+.setup #shapeRow .shape-ico svg { width: 100%; height: 100%; display: block; fill: none; stroke: currentColor; stroke-width: 2.4; }
+.setup .sfx-head { gap: 5px; }
+.setup .sfx-head #soundToggle {
+  margin-left: auto; position: relative;
+  min-width: 46px; min-height: 26px; padding: 0 8px;
+  font-size: 11px; font-weight: 800; border-radius: 999px;
+}
+.setup .sfx-head #soundToggle::after { content: ''; position: absolute; inset: -9px -4px; }
+.setup #soundStyleRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.setup #soundStyleRow .sound-opt {
+  position: relative;
+  min-height: 35px; padding: 0 2px; border-radius: 9px;
+  font-size: 11px; font-weight: 800; letter-spacing: -.03em; white-space: nowrap;
+}
+.setup #soundStyleRow .sound-opt::after,
+.setup #volRow .sound-opt::after { content: ''; position: absolute; inset: -4px -2px; }
+.setup .vol-row { display: flex; align-items: center; gap: 4px; margin-top: 6px; min-width: 0; }
+.setup .vol-ico { width: 16px; height: 16px; flex: 0 0 16px; display: inline-flex; color: rgba(214, 235, 255, .88); }
+.setup .vol-ico svg { width: 100%; height: 100%; display: block; fill: currentColor; }
+.setup #volRow { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; min-width: 0; }
+.setup #volRow .sound-opt { position: relative; min-height: 32px; padding: 0 1px; border-radius: 9px; font-size: 11px; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
+
+/* 하단 CTA + 푸터 */
+.setup .setup-foot { padding: 6px 12px calc(10px + env(safe-area-inset-bottom)); background: transparent; border-top: 0; }
+.setup .setup-foot .start-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: 58px; margin: 0; padding: 0 16px;
+  border-radius: 999px; font-size: 22px; font-weight: 900; letter-spacing: -.02em;
+}
+.setup .start-ico { width: 28px; height: 28px; flex: 0 0 28px; display: inline-flex; }
+.setup .start-ico svg { width: 100%; height: 100%; display: block; }
+.setup .studio-foot {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin-top: 7px; font-size: 11px; font-weight: 800; letter-spacing: .01em;
+  color: rgba(214, 235, 255, .58); white-space: nowrap;
+}
+.setup .studio-foot svg { width: 15px; height: 15px; flex: 0 0 15px; display: block; fill: rgba(214, 235, 255, .62); }
+.setup .studio-foot .sf-sep { width: 1px; height: 10px; background: rgba(214, 235, 255, .32); margin: 0 3px; }
+.setup .studio-foot .sf-en { font-size: 10.5px; letter-spacing: .06em; font-weight: 800; }
+
+/* 편집 시트 (플레이어 설정) */
+.color-picker-box .cp-title { font-size: 15px; font-weight: 900; color: #FFFFFF; letter-spacing: -.01em; }
+.color-picker-box .cp-tabs { display: flex; gap: 5px; margin-bottom: 10px; }
+.color-picker-box .cp-tab {
+  appearance: none; cursor: pointer; flex: 1 1 0; min-width: 0; min-height: 38px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 0 4px; border-radius: 10px;
+  border: 1px solid rgba(125, 200, 255, .22);
+  background: linear-gradient(180deg, #1E4267 0%, #122C49 100%);
+  color: #DCEFFF; font: inherit; font-size: 12px; font-weight: 800; white-space: nowrap;
+}
+.color-picker-box .cp-tab i { width: 12px; height: 12px; flex: 0 0 12px; border-radius: 999px; display: inline-block; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .35); }
+.color-picker-box .cp-tab.sel { border-color: transparent; background: linear-gradient(180deg, #5AF8DC 0%, #1ECFA9 100%); color: var(--accent-ink); box-shadow: 0 2px 0 var(--accent-edge); }
+.color-picker-box .cp-tab.sel i { box-shadow: 0 0 0 1.5px rgba(4, 36, 29, .55); }
+.color-picker-box .cp-sublabel { font-size: 12px; font-weight: 800; color: var(--quiet); margin: 0 0 6px; }
+.color-picker-box .cp-reset-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.color-picker-box .cp-reset-row .name-reset {
+  width: 100%; min-width: 0; min-height: 42px; padding: 0 6px; justify-content: center;
+  font-size: 12.5px; white-space: nowrap; overflow: hidden;
+}
+
+/* =====================================================================
+   v15.0 플레이 화면 추가 확정 지시 (2026-12-29)
+   1) 상단 플레이어 칩: 색상 점 + 이름 + 상태(진행 중 / 다음 차례 / 대기 중)
+   2) 메타 줄 양끝 정렬: 선 플레이어: P1 ↔ 0턴
+   3) 하단 3버튼 컨트롤 바: 아이콘 + 텍스트 2단 카드 (일시정지 / 시간 초기화 / 설정)
+   · 완주·우승·파산·꼴찌 칩(v14 고대비 골드·로즈·에메랄드)은 그대로 유지
+   ===================================================================== */
+.top-bar {
+  background: rgba(4, 16, 28, .55); border-bottom: 0;
+  padding: 8px 10px 4px; gap: 6px;
+}
+.top-bar .p-chip { height: 64px; padding: 5px 3px; gap: 2px; border-radius: 13px; }
+.top-bar .p-chip .chip-dot {
+  width: 8px; height: 8px; flex: 0 0 8px; display: block; border-radius: 999px;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .25);
+}
+.top-bar .p-chip.active .chip-dot { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .6); }
+.top-bar .p-chip .chip-mark.next { opacity: 1; color: rgba(232, 244, 255, .94); font-size: 11px; font-weight: 800; letter-spacing: -.02em; }
+.top-bar .p-chip .chip-mark.wait { opacity: 1; color: rgba(156, 192, 224, .66); font-size: 11px; font-weight: 800; letter-spacing: -.02em; }
+.top-bar[data-n="5"] .p-chip .chip-mark.next, .top-bar[data-n="5"] .p-chip .chip-mark.wait,
+.top-bar[data-n="6"] .p-chip .chip-mark.next, .top-bar[data-n="6"] .p-chip .chip-mark.wait { font-size: 9.5px; letter-spacing: -.05em; }
+
+.play-meta {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 6px; height: 44px; padding: 0 12px 2px;
+  background: rgba(4, 16, 28, .55); border-bottom: 1px solid var(--line);
+}
+.play-meta .meta-link { height: 44px; padding: 0 8px; gap: 5px; }
+.play-meta .mp-lbl { font-size: 12.5px; font-weight: 700; color: rgba(190, 225, 250, .84); letter-spacing: 0; }
+.play-meta .mp-val { font-size: 14.5px; font-weight: 900; color: #FFFFFF; letter-spacing: -.02em; }
+.play-meta .meta-turn { height: 44px; padding: 0 8px; gap: 1px; }
+.play-meta .meta-turn .mp-val { font-size: 15.5px; color: #5CF5D8; }
+.play-meta .meta-turn .mp-lbl { color: rgba(159, 247, 228, .9); }
+
+.play .ctrl-bar {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+  padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(4, 16, 28, .55); border-top: 0;
+}
+.play .ctrl-bar .ctrl {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  min-height: 62px; padding: 6px 4px; border-radius: 14px;
+  background: linear-gradient(180deg, #1B3D5E 0%, #112A45 100%);
+  color: #EAF7FF; font-size: 13px; font-weight: 800; letter-spacing: -.01em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 3px 0 #030F1B, 0 4px 8px rgba(0, 0, 0, .3);
+}
+.play .ctrl-bar .ctrl:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 1px 0 #030F1B; }
+.play .ctrl-bar .ctrl.is-paused {
+  color: #5CF5D8;
+  box-shadow: inset 0 0 0 1.5px rgba(46, 242, 201, .55), 0 3px 0 #030F1B, 0 4px 8px rgba(0, 0, 0, .3);
+}
+.ctrl-ico { width: 22px; height: 22px; flex: 0 0 22px; display: inline-flex; }
+.ctrl-ico svg { width: 100%; height: 100%; display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ctrl-txt { line-height: 1.1; white-space: nowrap; }
 </style>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;left:0;top:0;width:0;height:0;overflow:visible">
   <defs>
     <filter id="ringGlow" x="-70%" y="-70%" width="240%" height="240%" color-interpolation-filters="sRGB">
-      <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#2EF2C9" flood-opacity="0.85"/>
-      <feDropShadow dx="0" dy="0" stdDeviation="18" flood-color="#2EF2C9" flood-opacity="0.45"/>
+      <feDropShadow id="ringGlowA" dx="0" dy="0" stdDeviation="8" flood-color="#2EF2C9" flood-opacity="0.85"/>
+      <feDropShadow id="ringGlowB" dx="0" dy="0" stdDeviation="18" flood-color="#2EF2C9" flood-opacity="0.45"/>
     </filter>
   </defs>
 </svg>
@@ -1109,40 +1631,47 @@ body.banner-on .toast { bottom: calc(var(--banner-h) + 98px + env(safe-area-inse
     </div>
     <div class="splash-foot">
       <div class="splash-badge">훈이 스튜디오</div>
-      <div class="splash-ver">HUNI STUDIO · v1.3.0</div>
+      <div class="splash-ver">HUNI STUDIO · v1.4.0</div>
     </div>
   </div>
 
-  <!-- Setup Screen -->
+  <!-- Setup Screen (v15.0 전면 개편 — 확정 시안) -->
   <div class="setup" id="setupScreen">
     <div class="setup-body">
       <div class="setup-head">
-        <img class="setup-avatar" src="huni-avatar.png" alt="훈이 스튜디오">
+        <span class="setup-logo"><img src="splash-icon.webp" width="46" height="46" alt="" aria-hidden="true" draggable="false" decoding="sync"></span>
         <div class="setup-head-txt">
-          <div class="title-row">
-            <h1>보드게임 턴 타이머</h1>
-          </div>
-          <p class="sub">타이머를 누르면 다음 차례로 바로 넘어갑니다.</p>
+          <h1>보드게임 턴 타이머</h1>
+          <p class="sub">보드게임을 더 즐겁게, 공평한 플레이 시간</p>
         </div>
       </div>
 
+      <!-- 카드 1 · 제한 시간 (1턴) -->
       <div class="group">
-        <div class="g-label">제한 시간 (1턴)</div>
-        <div class="row-btns">
+        <div class="g-label">
+          <span class="g-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg></span>
+          <span>제한 시간 (1턴)</span>
+          <span class="g-hint">5초 단위 조절</span>
+        </div>
+        <div class="row-btns c4" id="secRow">
           <button type="button" class="opt t-opt active" data-sec="30">30초</button>
           <button type="button" class="opt t-opt" data-sec="40">40초</button>
           <button type="button" class="opt t-opt" data-sec="50">50초</button>
           <button type="button" class="opt t-opt" data-sec="60">60초</button>
         </div>
         <div class="adj">
-          <button type="button" class="adj-btn" id="secMinus">-5초</button>
-          <div class="adj-val" id="secDisplay">30초</div>
-          <button type="button" class="adj-btn" id="secPlus">+5초</button>
+          <button type="button" class="adj-btn" id="secMinus">− 5초</button>
+          <div class="adj-val" id="secDisplay"><span class="adj-num">30</span><span class="adj-unit">초</span></div>
+          <button type="button" class="adj-btn" id="secPlus">+ 5초</button>
         </div>
       </div>
 
+      <!-- 카드 2 · 플레이 인원 -->
       <div class="group">
-        <div class="g-label">플레이 인원 · 탭해서 이름 · 색상 변경</div>
+        <div class="g-label">
+          <span class="g-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></span>
+          <span>플레이 인원</span>
+        </div>
         <div class="row-btns c5" id="countRow">
           <button type="button" class="opt p-opt" data-cnt="2">2인</button>
           <button type="button" class="opt p-opt" data-cnt="3">3인</button>
@@ -1150,57 +1679,99 @@ body.banner-on .toast { bottom: calc(var(--banner-h) + 98px + env(safe-area-inse
           <button type="button" class="opt p-opt" data-cnt="5">5인</button>
           <button type="button" class="opt p-opt" data-cnt="6">6인</button>
         </div>
-        <div class="player-dots" id="playerPreview"></div>
-        <div class="name-reset-row">
-          <button type="button" class="name-reset" id="resetNamesBtn">↺ 이름 초기화</button>
+      </div>
+
+      <!-- 카드 3 · 플레이어 설정 (이름 · 색상) -->
+      <div class="group">
+        <div class="g-label">
+          <span class="g-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></span>
+          <span>플레이어 설정 <span class="g-sub">(이름 · 색상)</span></span>
+          <button type="button" class="g-pill" id="editPlayersBtn" aria-label="플레이어 이름·색상 편집">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>편집
+          </button>
+        </div>
+        <div class="player-grid" id="playerGrid">
+          <div class="player-dots" id="playerPreview"></div>
         </div>
       </div>
 
+      <!-- 카드 4 · 게임 방식 -->
       <div class="group">
-        <div style="margin-bottom:8px;">
-          <div style="font-size:12px;font-weight:700;color:var(--quiet);margin-bottom:6px;">타이머 모양</div>
+        <div class="g-label">
+          <span class="g-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg></span>
+          <span>게임 방식</span>
+        </div>
+        <div class="mode-row" id="modeRow">
+          <button type="button" class="mode-card active" data-mode="win">
+            <span class="mode-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg></span>
+            <span class="mode-txt"><span class="mode-name">선착순 모드</span><span class="mode-sub">먼저 끝내면 우승</span></span>
+          </button>
+          <button type="button" class="mode-card" data-mode="lose">
+            <span class="mode-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg></span>
+            <span class="mode-txt"><span class="mode-name">생존 모드</span><span class="mode-sub">먼저 끝내면 꼴찌</span></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 하단 2분할 · 타이머 모양 / 효과음 설정 -->
+      <div class="split-row">
+        <div class="group shape-card">
+          <div class="g-label">
+            <span class="g-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9a8.994 8.994 0 0 0 7.03-14.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg></span>
+            <span>타이머 모양</span>
+          </div>
           <div class="shape-row" id="shapeRow">
-            <button type="button" class="sound-opt active" data-shape="circle">● 원형</button>
-            <button type="button" class="sound-opt" data-shape="square">▢ 사각</button>
-            <button type="button" class="sound-opt" data-shape="hex">⬡ 육각</button>
+            <button type="button" class="sound-opt shape-opt active" data-shape="circle"><span class="shape-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/></svg></span>원형</button>
+            <button type="button" class="sound-opt shape-opt" data-shape="square"><span class="shape-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.6"/></svg></span>사각</button>
+            <button type="button" class="sound-opt shape-opt" data-shape="hex"><span class="shape-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2 19.8 7.7v8.6L12 20.8 4.2 16.3V7.7z"/></svg></span>육각</button>
           </div>
         </div>
-        <div style="margin-bottom:8px;">
-          <div style="font-size:12px;font-weight:700;color:var(--quiet);margin-bottom:6px;">턴 넘김 효과음 (미리듣기)</div>
-          <div class="row-btns c4" id="soundStyleRow">
-            <button type="button" class="sound-opt active" data-sfx="wood">목탁·톡</button>
+        <div class="group sfx-card">
+          <div class="g-label sfx-head">
+            <span class="g-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></span>
+            <span>효과음 설정</span>
+            <button type="button" class="sw on" id="soundToggle" aria-label="효과음 켜기/끄기">ON</button>
+          </div>
+          <div class="sfx-grid" id="soundStyleRow">
+            <button type="button" class="sound-opt active" data-sfx="wood">똑딱·톡</button>
             <button type="button" class="sound-opt" data-sfx="chime">맑은 벨</button>
             <button type="button" class="sound-opt" data-sfx="pop">경쾌 팝</button>
             <button type="button" class="sound-opt" data-sfx="arcade">게임음</button>
           </div>
-        </div>
-        <div style="margin-bottom:8px;">
-          <div style="font-size:12px;font-weight:700;color:var(--quiet);margin-bottom:6px;">효과음 볼륨</div>
-          <div class="row-btns c3" id="volRow">
-            <button type="button" class="sound-opt" data-vol="small">작게</button>
-            <button type="button" class="sound-opt" data-vol="mid">중간</button>
-            <button type="button" class="sound-opt active" data-vol="large">크게</button>
+          <div class="vol-row">
+            <span class="vol-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg></span>
+            <div class="vol-btns" id="volRow">
+              <button type="button" class="sound-opt" data-vol="small">작게</button>
+              <button type="button" class="sound-opt" data-vol="mid">중간</button>
+              <button type="button" class="sound-opt active" data-vol="large">크게</button>
+            </div>
           </div>
-        </div>
-        <div class="toggle-row" style="min-height:44px;background:var(--card2);border-radius:11px;padding:0 12px;margin-top:2px;">
-          <span style="font-size:15px;font-weight:800;">효과음 소리</span>
-          <button type="button" class="sw on" id="soundToggle" style="min-width:56px;min-height:32px;font-size:13px;">ON</button>
         </div>
       </div>
     </div>
 
     <div class="setup-foot">
-      <button type="button" class="start-btn" id="startBtn" style="min-height:56px;margin-top:0;font-size:21px;">게임 시작</button>
+      <button type="button" class="start-btn" id="startBtn"><span class="start-ico" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="#04241D"/><path d="M11.4 8.6 19.4 14l-8 5.4z" fill="#9FF7E4"/></svg></span>게임 시작</button>
+      <div class="studio-foot">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM7.5 18a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm0-9A1.5 1.5 0 1 1 7.5 6a1.5 1.5 0 0 1 0 3zm4.5 4.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4.5 4.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm0-9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+        <span>훈이 스튜디오</span>
+        <span class="sf-sep" aria-hidden="true"></span>
+        <span class="sf-en">BOARD GAME TURN TIMER</span>
+      </div>
     </div>
   </div>
   <div class="cp-backdrop" id="cpBackdrop" style="display:none;">
-    <div class="color-picker-box" id="colorPickerBox" role="dialog" aria-modal="true" aria-label="이름 색상 변경"></div>
+    <div class="color-picker-box" id="colorPickerBox" role="dialog" aria-modal="true" aria-label="플레이어 이름 색상 설정"></div>
   </div>
 
   <!-- Play Screen -->
   <div class="play" id="playScreen">
     <div class="top-bar" id="topBar"></div>
-    <div class="chip-hint" id="chipHint">이름 탭 = 완주 순위 (1등부터!) · 다시 탭 = 취소</div>
+    <div class="play-meta">
+      <button type="button" class="meta-link starter" id="starterBadge" aria-label="선 플레이어 변경"><span class="mp-lbl">선 플레이어:</span><span class="mp-val" id="starterName">P1</span></button>
+      <span class="meta-turn" id="turnPill" aria-live="polite"><span class="mp-val" id="turnNum">0</span><span class="mp-lbl">턴</span></span>
+    </div>
+    <div class="chip-hint" id="chipHint">칩 탭 · 완주/제외</div>
     <div class="tap-zone" id="tapZone" role="button" aria-label="터치해서 턴 넘기기">
       <div class="turn-badge" id="turnBadge">P1 차례</div>
       <div class="circle-wrap">
@@ -1219,15 +1790,15 @@ body.banner-on .toast { bottom: calc(var(--banner-h) + 98px + env(safe-area-inse
           <div class="status-msg" id="statusMsg" style="margin-top:6px;font-size:18px;padding:4px 14px;">진행 중</div>
         </div>
       </div>
-      <div class="tap-hint" id="tapHint">끝나면 터치해서 넘기기!</div>
+      <div class="tap-hint" id="tapHint" hidden></div>
     </div>
     <div class="fanfare-row" id="fanfareRow" hidden>
-      <button type="button" class="fanfare-again" id="fanfareAgainBtn">🎺 우승 빵빠레 다시 듣기</button>
+      <button type="button" class="fanfare-again" id="fanfareAgainBtn">우승 빵빠레 다시 듣기</button>
     </div>
     <div class="ctrl-bar">
-      <button type="button" class="ctrl" id="pauseBtn">일시정지</button>
-      <button type="button" class="ctrl" id="resetTurnBtn">시간 리셋</button>
-      <button type="button" class="ctrl warn" id="backSetupBtn">설정</button>
+      <button type="button" class="ctrl" id="pauseBtn" aria-label="일시정지"><span class="ctrl-ico" id="pauseIco" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M10 8.8v6.4M14 8.8v6.4"/></svg></span><span class="ctrl-txt" id="pauseTxt">일시정지</span></button>
+      <button type="button" class="ctrl" id="resetTurnBtn"><span class="ctrl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></span><span class="ctrl-txt">시간 초기화</span></button>
+      <button type="button" class="ctrl" id="backSetupBtn"><span class="ctrl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span class="ctrl-txt">설정</span></button>
     </div>
   </div>
 </div>
@@ -1486,6 +2057,10 @@ let switchSfx = ls.get('bgt.sfx', 'wood');
 if (!['wood', 'chime', 'pop', 'arcade'].includes(switchSfx)) switchSfx = 'wood';
 let timerShape = ls.get('bgt.shape', 'circle');
 if (!['circle', 'square', 'hex'].includes(timerShape)) timerShape = 'circle';
+/* v1.4.0: 완주 방식 — 'win' = 먼저 나가면 우승(루미큐브·우노) / 'lose' = 먼저 나가면 꼴찌(부루마불·모노폴리 파산형)
+   modeSetting = 설정 화면에서 고른 값, gameMode = '게임 시작'때 고정되는 진행 중 모드 */
+let modeSetting = ls.get('bgt.mode', 'win') === 'lose' ? 'lose' : 'win';
+let gameMode = modeSetting;
 /* v1.1.2: 사각·육각 3D 베젤 외곽선을 그대로 오프셋(GAP 8 + stroke/2 6.5)한 프로그레스 링 기하.
    실루엣 = 둥근 사각형(a=93, rc=48.82) / 둥근 육각형(생성 스크립트 make_v112_bezel_fix.py가 아트와 함께 계산). */
 const RING_SQUARE_P = 751.29;
@@ -1498,6 +2073,8 @@ if (VOL_LEGACY[volumeLevel]) volumeLevel = VOL_LEGACY[volumeLevel];
 if (!['small', 'mid', 'large'].includes(volumeLevel)) volumeLevel = 'large';
 
 let curIdx = 0;
+let starterIdx = 0;   // v1.5.0: 선 플레이어 (0-based)
+let turnCount = 0;    // v1.5.0: 선부터 한 바퀴 돌 때마다 +1
 let remaining = limitSec;
 let paused = false;
 let running = false;
@@ -1806,14 +2383,24 @@ function renderColorPicker() {
   const p = PLAYERS[idx];
   backdrop.style.display = 'flex';
   backdrop.onclick = (e) => {
-    if (e.target === backdrop) { editingColorIdx = null; renderSetup(); }
+    if (e.target !== backdrop) return;
+    const inp = box.querySelector('#cpNameInput');
+    if (inp) setPlayerName(idx, inp.value);
+    editingColorIdx = null;
+    renderSetup();
   };
   box.innerHTML = `
     <div class="cp-head">
-      <span>P${idx + 1} 이름 · 색상 설정</span>
+      <span class="cp-title">플레이어 설정</span>
       <button type="button" class="cp-close" id="cpCloseBtn">완료</button>
     </div>
-    <input type="text" class="cp-name-inp" id="cpNameInput" maxlength="10" value="${escHtml(p.name)}" placeholder="이름 입력 (예: 훈이, 빨강)">
+    <div class="cp-tabs" role="tablist" aria-label="플레이어 선택">
+      ${PLAYERS.slice(0, playerCount).map((pl, i) => `
+        <button type="button" class="cp-tab ${i === idx ? 'sel' : ''}" data-pidx="${i}" role="tab" aria-selected="${i === idx ? 'true' : 'false'}"><i style="background:${pl.color}"></i>P${i + 1}</button>
+      `).join('')}
+    </div>
+    <input type="text" class="cp-name-inp" id="cpNameInput" maxlength="10" value="${escHtml(p.name)}" placeholder="P${idx + 1} 이름 입력 (예: 훈이)">
+    <div class="cp-sublabel">색상</div>
     <div class="cp-grid">
       ${PALETTE.map(c => `
         <button type="button" class="swatch ${p.color.toUpperCase() === c.color.toUpperCase() ? 'selected' : ''}"
@@ -1824,14 +2411,26 @@ function renderColorPicker() {
       <span>직접 색상 고르기</span>
       <input type="color" class="cp-custom-input" id="cpCustomInput" value="${p.color}" aria-label="직접 색상 선택">
     </div>
+    <div class="cp-reset-row">
+      <button type="button" class="name-reset" id="resetNamesBtn">↺ 이름 초기화</button>
+      <button type="button" class="name-reset" id="resetColorsBtn">↺ 색상 초기화</button>
+    </div>
   `;
-  const saveName = () => setPlayerName(idx, box.querySelector('#cpNameInput').value);
-  box.querySelector('#cpNameInput').oninput = saveName;
+  const inp = box.querySelector('#cpNameInput');
+  const saveName = () => setPlayerName(idx, inp.value);
+  inp.oninput = saveName;
   box.querySelector('#cpCloseBtn').onclick = () => {
     saveName();
     editingColorIdx = null;
     renderSetup();
   };
+  box.querySelectorAll('.cp-tab').forEach(tab => {
+    tab.onclick = () => {
+      saveName();
+      editingColorIdx = Number(tab.dataset.pidx);
+      renderSetup();
+    };
+  });
   box.querySelectorAll('.swatch').forEach(sw => {
     sw.onclick = () => {
       saveName();
@@ -1842,12 +2441,15 @@ function renderColorPicker() {
     saveName();
     setPlayerColor(idx, e.target.value);
   };
+  box.querySelector('#resetNamesBtn').onclick = resetPlayerNames;
+  box.querySelector('#resetColorsBtn').onclick = resetPlayerColors;
 }
 
 function renderSetup() {
   if (editingColorIdx !== null && editingColorIdx >= playerCount) editingColorIdx = null;
 
-  document.getElementById('secDisplay').textContent = `${limitSec}초`;
+  const secEl = document.getElementById('secDisplay');
+  secEl.innerHTML = `<span class="adj-num">${limitSec}</span><span class="adj-unit">초</span>`;
   document.querySelectorAll('.t-opt').forEach(b => b.classList.toggle('active', Number(b.dataset.sec) === limitSec));
 
   // 인원 버튼: v1.2.0 — 2~6인 전원 무료(잠금·PRO 배지 없음), 선택된 인원만 활성 표시
@@ -1858,9 +2460,11 @@ function renderSetup() {
   });
 
   const preview = document.getElementById('playerPreview');
+  preview.style.setProperty('--n', playerCount);
+  preview.dataset.n = String(playerCount);
   preview.innerHTML = PLAYERS.slice(0, playerCount)
-    .map((p, idx) => `<button type="button" class="pdot ${editingColorIdx === idx ? 'editing' : ''}" data-pidx="${idx}">
-      <span class="pdot-left"><i style="background:${p.color}"></i>${escHtml(p.name)}</span>
+    .map((p, idx) => `<button type="button" class="pdot ${editingColorIdx === idx ? 'editing' : ''}" data-pidx="${idx}" aria-label="${escHtml(p.name)} 이름·색상 편집">
+      <i style="background:${p.color}"></i><span class="pdot-name">${escHtml(p.name)}</span>
     </button>`).join('');
   preview.querySelectorAll('.pdot').forEach(btn => {
     btn.onclick = () => {
@@ -1869,6 +2473,8 @@ function renderSetup() {
       renderSetup();
     };
   });
+  const playerGrid = document.getElementById('playerGrid');
+  if (playerGrid) { playerGrid.style.setProperty('--n', playerCount); playerGrid.dataset.n = String(playerCount); }
   renderColorPicker();
 
   const st = document.getElementById('soundToggle');
@@ -1877,6 +2483,7 @@ function renderSetup() {
   document.querySelectorAll('#soundStyleRow .sound-opt').forEach(b => b.classList.toggle('active', b.dataset.sfx === switchSfx));
   document.querySelectorAll('#shapeRow .sound-opt').forEach(b => b.classList.toggle('active', b.dataset.shape === timerShape));
   document.querySelectorAll('#volRow .sound-opt').forEach(b => b.classList.toggle('active', b.dataset.vol === volumeLevel));
+  document.querySelectorAll('#modeRow .mode-card').forEach(b => b.classList.toggle('active', b.dataset.mode === modeSetting));
 }
 
 /* ---------- 토스트 ---------- */
@@ -1901,11 +2508,26 @@ function stopLoops() {
   overMode = false;
 }
 
+/* v15.0: 하단 컨트롤 바 일시정지 버튼 — 일시정지 중에는 '계속' + 재생 아이콘으로 전환 */
+const PAUSE_ICO_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M10 8.8v6.4M14 8.8v6.4"/></svg>';
+const PLAY_ICO_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M10.3 8.4 15.9 12l-5.6 3.6z" fill="currentColor" stroke="none"/></svg>';
+function setPauseUI(pausedState) {
+  const txt = document.getElementById('pauseTxt');
+  const ico = document.getElementById('pauseIco');
+  const btn = document.getElementById('pauseBtn');
+  if (txt) txt.textContent = pausedState ? '계속' : '일시정지';
+  if (ico) ico.innerHTML = pausedState ? PLAY_ICO_SVG : PAUSE_ICO_SVG;
+  if (btn) {
+    btn.setAttribute('aria-label', pausedState ? '계속' : '일시정지');
+    btn.classList.toggle('is-paused', !!pausedState);
+  }
+}
+
 function startTurnTimer() {
   stopLoops();
   remaining = limitSec;
   paused = false;
-  document.getElementById('pauseBtn').textContent = '일시정지';
+  setPauseUI(false);
   updatePlayUI();
 
   timerId = setInterval(() => {
@@ -1939,19 +2561,35 @@ function nextActiveIdx(from) {
   return -1;
 }
 
+/* v1.5.0: 한 바퀴 기준점 — 선 플레이어(나갔으면 선 다음의 첫 활성 플레이어) */
+function lapAnchorIdx() {
+  for (let k = 0; k < playerCount; k++) {
+    const i = (starterIdx + k) % playerCount;
+    if (!outFlags[i]) return i;
+  }
+  return -1;
+}
+
+const TROPHY_PATH = 'M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z';
+const CHIP_TROPHY_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${TROPHY_PATH}"/></svg>`;
+const BIG_TROPHY_SVG = `<svg class="big-trophy" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="bgtTrophyGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".48" stop-color="#FACC15"/><stop offset="1" stop-color="#C98A04"/></linearGradient></defs><path fill="url(#bgtTrophyGold)" d="${TROPHY_PATH}"/></svg>`;
+
 function finishRankLabel(rank) {
-  if (rank === 1) return '1등 🏆';
-  if (rank === 2) return '2등 🥈';
-  if (rank === 3) return '3등 🥉';
+  if (rank === 1) return '1등';
+  if (rank === 2) return '2등';
+  if (rank === 3) return '3등';
+  if (gameMode === 'lose' && rank === playerCount) return `${rank}등 꼴찌`;
   return `${rank}등`;
 }
 function lastPlaceLabel() {
-  return playerCount === 2 ? '2등 🥈' : '꼴찌 😅';
+  return playerCount === 2 ? '2등' : `${playerCount}등 꼴찌`;
 }
 
 function updatePlayUI() {
-  const winnerIdx = finishOrder.length ? finishOrder[0] : -1;
-  const showIdx = gameOver ? (playerCount === 2 ? winnerIdx : lastPlaceIdx) : curIdx;
+  const winnerIdx = gameOver ? finishRank.findIndex(r => r === 1) : -1;
+  const showIdx = gameOver
+    ? (gameMode === 'lose' ? winnerIdx : (playerCount === 2 ? winnerIdx : lastPlaceIdx))
+    : curIdx;
   const p = PLAYERS[showIdx >= 0 ? showIdx : curIdx];
   const zone = document.getElementById('tapZone');
   const cc = document.getElementById('colorCircle');
@@ -1976,39 +2614,77 @@ function updatePlayUI() {
   const st = document.getElementById('statusMsg');
   const hint = document.getElementById('tapHint');
   const turnBadge = document.getElementById('turnBadge');
+  const starterBadge = document.getElementById('starterBadge');
+  if (starterBadge) {
+    const sp = PLAYERS[Math.min(starterIdx, playerCount - 1)] || PLAYERS[0];
+    const starterName = document.getElementById('starterName');
+    if (starterName) starterName.textContent = sp.name;
+    else starterBadge.textContent = `선: ${sp.name}`;
+    starterBadge.setAttribute('aria-label', `선 플레이어 변경 (현재 ${sp.name})`);
+  }
+  const turnPill = document.getElementById('turnPill');
+  if (turnPill) {
+    const turnNum = document.getElementById('turnNum');
+    if (turnNum) turnNum.textContent = String(turnCount);
+    else turnPill.textContent = `${turnCount}턴`;
+    turnPill.classList.toggle('live', turnCount > 0);
+  }
 
   if (gameOver) {
     const winner = winnerIdx >= 0 ? PLAYERS[winnerIdx] : null;
     const last = lastPlaceIdx >= 0 ? PLAYERS[lastPlaceIdx] : null;
-    if (playerCount === 2) {
-      turnBadge.textContent = `🏆 1등 ${winner ? winner.name : ''} 우승! 🎉`;
-      big.textContent = '🏆';
+    big.classList.remove('word');
+    st.style.display = '';
+    if (gameMode === 'lose') {
+      // 먼저 나가면 꼴찌: 마지막 생존자가 1등 우승 (꼴찌 표시는 칩의 '파산 꼴찌' 한 곳만)
+      turnBadge.textContent = `1등 ${winner ? winner.name : ''} 우승!`;
+      big.innerHTML = BIG_TROPHY_SVG;
+      st.textContent = '우승!';
+      hint.textContent = playerCount === 2
+        ? `2등 ${last ? last.name : ''} · 새 게임은 '설정'에서`
+        : `${playerCount}등 ${last ? last.name : ''} · 새 게임은 '설정'에서`;
+    } else if (playerCount === 2) {
+      turnBadge.textContent = `1등 ${winner ? winner.name : ''} 우승!`;
+      big.innerHTML = BIG_TROPHY_SVG;
       st.textContent = '우승!';
       hint.textContent = `2등 ${last ? last.name : ''} · 새 게임은 '설정'에서`;
     } else {
-      turnBadge.textContent = `😅 ${last ? last.name : ''} 꼴찌!`;
-      big.textContent = '😅';
-      st.textContent = '꼴찌 확정!';
-      hint.textContent = `🏆 1등 ${winner ? winner.name : ''} 우승! · 새 게임은 '설정'에서`;
+      // v1.5.2: 꼴찌 화면은 버튼 중앙의 큰 '꼴찌' 하나만 — 상단 배너는 이름만, 하단 알약은 숨김
+      turnBadge.textContent = last ? last.name : '';
+      big.classList.add('word');
+      big.textContent = '꼴찌';
+      st.textContent = '';
+      st.style.display = 'none';
+      hint.textContent = `1등 ${winner ? winner.name : ''} 우승! · 새 게임은 '설정'에서`;
     }
+    hint.hidden = false;
   } else {
+    st.style.display = '';
+    big.classList.remove('word');
     turnBadge.textContent = `${p.name} 차례`;
-    const nextIdx = nextActiveIdx(curIdx);
+    /* v1.5.1: 진행 중에는 3D 버튼 아래 턴 안내 문구를 표시하지 않는다(상단 칩 흐름으로 충분) */
+    hint.textContent = '';
+    hint.hidden = true;
     if (remaining > 0) {
       big.textContent = String(remaining);
       st.textContent = paused ? '일시정지됨' : (remaining <= 5 ? '곧 시간 종료!' : '진행 중');
-      hint.textContent = `끝나면 터치 → ${PLAYERS[nextIdx].name} 차례`;
     } else {
       big.textContent = remaining === 0 ? '0' : `+${Math.abs(remaining)}`;
       st.textContent = paused ? '일시정지됨' : '시간 초과!';
-      hint.textContent = `터치해서 ${PLAYERS[nextIdx].name} 차례로 넘기기`;
     }
   }
 
-  const pct = gameOver ? 100 : (remaining <= 0 ? 0 : Math.max(0, Math.min(100, (remaining / limitSec) * 100)));
+  const pct = gameOver ? 100 : (remaining <= 0 ? 100 : Math.max(0, Math.min(100, (remaining / limitSec) * 100)));
+  /* v15.0: 남은 시간에 따른 진행 링 색상 — 6초 이상 민트 / 1~5초 앰버 / 0초 이하 빨강 (원형·사각·육각 공통, 글로우도 함께 변경) */
+  const ringCol = gameOver ? '#2EF2C9' : (remaining <= 0 ? '#FF4D57' : (remaining <= 5 ? '#FFB020' : '#2EF2C9'));
   const ringSvg = document.getElementById('ringSvg');
   if (ringSvg) {
-    const strokeCol = (!gameOver && remaining <= 5) ? '#FF4D4F' : '#2EF2C9';
+    const strokeCol = ringCol;
+    ringSvg.dataset.ring = strokeCol;
+    const gA = document.getElementById('ringGlowA');
+    const gB = document.getElementById('ringGlowB');
+    if (gA) gA.setAttribute('flood-color', strokeCol);
+    if (gB) gB.setAttribute('flood-color', strokeCol);
     if (timerShape === 'square') {
       ringSvg.classList.remove('rot');
       const P = RING_SQUARE_P;
@@ -2029,25 +2705,53 @@ function updatePlayUI() {
   }
 
   const top = document.getElementById('topBar');
+  top.style.setProperty('--n', playerCount);
+  top.dataset.n = String(playerCount);
+  const nextIdx = gameOver ? -1 : nextActiveIdx(curIdx);
   top.innerHTML = PLAYERS.slice(0, playerCount).map((pl, idx) => {
     const isOut = !!outFlags[idx];
-    const isLast = gameOver && idx === lastPlaceIdx && !isOut;
-    const isCur = !gameOver && idx === curIdx && !isOut;
     const rank = finishRank[idx];
+    const isWinChip = gameOver && gameMode === 'lose' && idx === winnerIdx;   // 파산 모드 최후 생존자 = 1등
+    const isWinFinish = isOut && gameMode === 'win' && rank === 1;            // 우승 모드 1등 완주
+    const isFirst = isWinChip || isWinFinish;
+    const isLoser = gameMode === 'lose' && isOut && rank === playerCount;     // 파산 모드 첫 탈락 = 꼴찌
+    const isLast = gameOver && gameMode === 'win' && idx === lastPlaceIdx && !isOut;
+    const isCur = !gameOver && idx === curIdx && !isOut;
     let cls = '';
     if (isCur) cls += ' active';
-    if (isOut && rank) cls += ` out rank${rank <= 3 ? rank : 'n'}`;
-    if (isLast) cls += playerCount === 2 ? ' second' : ' last';
-    let mark;
-    if (isOut && rank) mark = `<span class="chip-tag rank">${finishRankLabel(rank)}</span>`;
-    else if (isLast) mark = `<span class="chip-tag rank">${lastPlaceLabel()}</span>`;
-    else mark = '<span class="chip-x" aria-hidden="true">완주</span>';
-    let aria;
-    if (isOut && rank) aria = `${escHtml(pl.name)} ${finishRankLabel(rank)} · 눌러서 완주 취소`;
-    else if (isLast) aria = `${escHtml(pl.name)} ${lastPlaceLabel()}`;
-    else aria = `${escHtml(pl.name)} 완주 처리`;
+    if (isFirst) cls += ' rank1';
+    else if (isLast) cls += (playerCount === 2 ? ' done' : ' last');
+    else if (isLoser) cls += ' last bankrupt';
+    else if (isOut) cls += (gameMode === 'lose' ? ' bankrupt' : ' done');
+    let mark, aria, markCls = '';
+    if (isFirst) {
+      mark = `<span class="chip-trophy" aria-hidden="true">${CHIP_TROPHY_SVG}</span>1등`;
+      aria = `${escHtml(pl.name)} 1등 우승`;
+    } else if (isLast) {
+      mark = playerCount === 2 ? '2등' : `${playerCount}등 꼴찌`;
+      aria = `${escHtml(pl.name)} ${lastPlaceLabel()}`;
+    } else if (isOut && gameMode === 'lose') {
+      mark = isLoser ? (playerCount === 2 ? '파산' : '파산 꼴찌') : '파산';
+      aria = `${escHtml(pl.name)} ${finishRankLabel(rank)} 파산 · 눌러서 파산 취소`;
+    } else if (isOut) {
+      mark = rank === 2 ? '✓ 2등' : rank === 3 ? '✓ 3등' : (rank ? `✓ ${rank}등` : '✓ 완주');
+      aria = `${escHtml(pl.name)} ${finishRankLabel(rank)} 완주 · 눌러서 완주 취소`;
+    } else if (isCur) {
+      mark = '진행 중';
+      aria = `${escHtml(pl.name)} 진행 중 · 눌러서 ${gameMode === 'lose' ? '파산' : '완주'} 처리`;
+    } else if (idx === nextIdx) {
+      mark = '다음 차례';
+      markCls = ' next';
+      aria = `${escHtml(pl.name)} 다음 차례 · 눌러서 ${gameMode === 'lose' ? '파산' : '완주'} 처리`;
+    } else {
+      mark = '대기 중';
+      markCls = ' wait';
+      aria = `${escHtml(pl.name)} 대기 중 · 눌러서 ${gameMode === 'lose' ? '파산' : '완주'} 처리`;
+    }
     const fg = isCur ? (isLightHex(pl.color) ? '#111318' : '#FFFFFF') : '';
-    return `<button type="button" class="p-chip${cls}" data-idx="${idx}" aria-pressed="${isOut ? 'true' : 'false'}" aria-label="${aria}" style="${isCur ? `background:${pl.color};color:${fg}` : ''}"><span class="chip-name">${escHtml(pl.name)}</span><span class="chip-mark">${mark}</span></button>`;
+    const curBg = isCur ? `background: linear-gradient(180deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.08) 40%, rgba(0,0,0,0) 54%, rgba(0,0,0,.24) 100%), ${pl.color};color:${fg}` : '';
+    const dotCol = isCur ? shadeHex(pl.color, 0.42) : pl.color;
+    return `<button type="button" class="p-chip${cls}" data-idx="${idx}" data-state="${isCur ? 'cur' : (idx === nextIdx ? 'next' : (isOut || gameOver ? 'done' : 'wait'))}" aria-pressed="${isOut ? 'true' : 'false'}" aria-label="${aria}" style="${curBg}"><i class="chip-dot" style="background:${dotCol}"></i><span class="chip-name">${escHtml(pl.name)}</span><span class="chip-mark${markCls}">${mark}</span></button>`;
   }).join('');
   const fanfareRow = document.getElementById('fanfareRow');
   if (fanfareRow) fanfareRow.hidden = !gameOver;
@@ -2057,7 +2761,18 @@ function updatePlayUI() {
 function showWinBanner(name, subText) {
   const el = document.getElementById('winBanner');
   if (!el) return;
-  el.innerHTML = `<div class="wb-title">🏆 1등 ${escHtml(name)} 우승! 🎉</div>${subText ? `<div class="wb-sub">${escHtml(subText)}</div>` : ''}`;
+  el.classList.remove('bankrupt');
+  el.innerHTML = `<div class="wb-title">1등 ${escHtml(name)} 우승!</div>${subText ? `<div class="wb-sub">${escHtml(subText)}</div>` : ''}`;
+  el.classList.add('show');
+  clearTimeout(winBannerTimer);
+  winBannerTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+/* v1.4.0: 먼저 나가면 꼴찌 — 첫 탈퇴(파산 1호) 배너 */
+function showBankruptBanner(name, remaining) {
+  const el = document.getElementById('winBanner');
+  if (!el) return;
+  el.classList.add('bankrupt');
+  el.innerHTML = `<div class="wb-title">${escHtml(name)} 파산!</div><div class="wb-sub">나머지 ${remaining}명 계속!</div>`;
   el.classList.add('show');
   clearTimeout(winBannerTimer);
   winBannerTimer = setTimeout(() => el.classList.remove('show'), 3000);
@@ -2065,7 +2780,7 @@ function showWinBanner(name, subText) {
 function clearWinBanner() {
   clearTimeout(winBannerTimer);
   const el = document.getElementById('winBanner');
-  if (el) el.classList.remove('show');
+  if (el) { el.classList.remove('show'); el.classList.remove('bankrupt'); }
 }
 
 function showResult() {
@@ -2074,21 +2789,29 @@ function showResult() {
   const sub = document.getElementById('resultSub');
   const list = document.getElementById('resultList');
   const is2p = playerCount === 2;
-  const winner = finishOrder.length ? PLAYERS[finishOrder[0]] : null;
-  const last = lastPlaceIdx >= 0 ? PLAYERS[lastPlaceIdx] : null;
-  title.textContent = is2p
-    ? `🏆 1등 ${winner ? winner.name : ''} 우승! 🎉`
-    : `🏆 ${winner ? winner.name : ''} 우승! 🎉`;
+  // 등수 → 플레이어 (win 모드·lose 모드 모두 finishRank를 등수로 읽는다)
+  const byRank = {};
+  for (let i = 0; i < playerCount; i++) { const r = finishRank[i]; if (r) byRank[r] = i; }
+  const winnerIdxR = byRank[1];
+  const lastIdxR = byRank[playerCount];
+  const winner = winnerIdxR !== undefined ? PLAYERS[winnerIdxR] : null;
+  const last = lastIdxR !== undefined ? PLAYERS[lastIdxR] : null;
+  title.textContent = `1등 ${winner ? winner.name : ''} 우승!`;
   sub.textContent = is2p
     ? `2등 ${last ? last.name : ''} · 수고했어요!`
-    : `${last ? last.name : ''} 꼴찌! 😅`;
+    : `${last ? last.name : ''} 꼴찌!`;
   const rows = [];
-  finishOrder.forEach((idx, k) => {
-    const rank = k + 1;
-    rows.push(`<div class="res-row ${rank === 1 ? 'rank-1' : ''}"><span class="res-rank">${finishRankLabel(rank)}</span><span class="res-dot" style="background:${PLAYERS[idx].color}"></span><span class="res-name">${escHtml(PLAYERS[idx].name)}</span></div>`);
-  });
-  if (lastPlaceIdx >= 0) {
-    rows.push(`<div class="res-row ${is2p ? 'is-second' : 'is-last'}"><span class="res-rank">${is2p ? '2등 🥈' : '꼴찌 😅'}</span><span class="res-dot" style="background:${PLAYERS[lastPlaceIdx].color}"></span><span class="res-name">${escHtml(PLAYERS[lastPlaceIdx].name)}</span></div>`);
+  for (let r = 1; r <= playerCount; r++) {
+    const idx = byRank[r];
+    if (idx === undefined) continue;
+    const isLastRow = r === playerCount;
+    let rowCls = '';
+    if (r === 1) rowCls = 'rank-1';
+    else if (isLastRow) rowCls = is2p ? 'is-second' : 'is-last';
+    let lbl;
+    if (isLastRow) lbl = is2p ? '2등' : `${playerCount}등 꼴찌`;
+    else lbl = finishRankLabel(r);
+    rows.push(`<div class="res-row ${rowCls}"><span class="res-rank">${lbl}</span><span class="res-dot" style="background:${PLAYERS[idx].color}"></span><span class="res-name">${escHtml(PLAYERS[idx].name)}</span></div>`);
   }
   list.innerHTML = rows.join('');
   overlay.hidden = false;
@@ -2104,31 +2827,38 @@ function resetRound() {
   finishOrder = [];
   lastPlaceIdx = -1;
   gameOver = false;
+  turnCount = 0;
   const fanfareRow = document.getElementById('fanfareRow');
   if (fanfareRow) fanfareRow.hidden = true;
   document.body.classList.remove('fanfare-on');
 }
 
-/* v1.3.0: 마지막 1명 남음 → 꼴찌 확정 (3인 이상: 비웃는 소리 / 2인: 빵빠레만) + 최종 순위표 */
+/* v1.4.0: 게임 종료 — win 모드: 마지막 1명 꼴찌(3인+ 비웃는 소리 / 2인 빵빠레만) · lose 모드: 마지막 생존자 1등 우승 + 빵빠레 */
 function finishGame() {
   stopLoops();
   paused = false;
-  document.getElementById('pauseBtn').textContent = '일시정지';
-  const lastIdx = outFlags.findIndex((o, i) => i < playerCount && !o);
-  lastPlaceIdx = lastIdx;
+  setPauseUI(false);
+  const survivorIdx = outFlags.findIndex((o, i) => i < playerCount && !o);   // 끝까지 안 나간 1명
   gameOver = true;
   finishRank = new Array(6).fill(0);
-  finishOrder.forEach((i, k) => { finishRank[i] = k + 1; });
-  if (lastIdx >= 0) {
-    finishRank[lastIdx] = playerCount;
-    curIdx = lastIdx;
-  }
-  updatePlayUI();
-  if (playerCount >= 3) {
+  if (gameMode === 'lose') {
+    lastPlaceIdx = finishOrder.length ? finishOrder[0] : -1;                 // 첫 탈락 = 꼴찌(파산 1호)
+    finishOrder.forEach((i, k) => { finishRank[i] = playerCount - k; });     // 탈락 순서 → N등, N-1등 …
+    if (survivorIdx >= 0) { finishRank[survivorIdx] = 1; curIdx = survivorIdx; }
+    updatePlayUI();
     ensureAudio();
-    playLaugh();   // 3~6인: 마지막 1명 = 꼴찌 → 킹받는 비웃는 소리
+    playFanfare();          // 마지막 생존자 1등 우승 빵빠레 (2인도 laugh 없이 빵빠레만)
+  } else {
+    lastPlaceIdx = survivorIdx;
+    finishOrder.forEach((i, k) => { finishRank[i] = k + 1; });
+    if (survivorIdx >= 0) { finishRank[survivorIdx] = playerCount; curIdx = survivorIdx; }
+    updatePlayUI();
+    if (playerCount >= 3) {
+      ensureAudio();
+      playLaugh();   // 3~6인: 마지막 1명 = 꼴찌 → 킹받는 비웃는 소리
+    }
+    // 2인: 1등 완주 때 playFanfare()가 이미 울림 — 비웃는 소리 없이 빵빠레만
   }
-  // 2인: 1등 완주 때 playFanfare()가 이미 울림 — 비웃는 소리 없이 빵빠레만
   clearWinBanner();
   hideToast();
   showResult();
@@ -2138,24 +2868,38 @@ function togglePlayerOut(idx) {
   if (!running || idx < 0 || idx >= playerCount) return;
   const name = PLAYERS[idx].name;
   const wasOut = !!outFlags[idx];
+  const isLose = gameMode === 'lose';
+  const lapAnchorBefore = lapAnchorIdx();
   if (!wasOut) {
     if (activeCount() <= 1) {
-      toast('마지막 남은 플레이어는 꼴찌예요 😅 완주한 이름을 탭하면 취소');
+      toast(isLose
+        ? '마지막 남은 플레이어는 우승이에요. 파산한 이름을 탭하면 취소'
+        : '마지막 남은 플레이어는 꼴찌예요. 완주한 이름을 탭하면 취소');
       return;
     }
     ensureAudio();
     outFlags[idx] = true;
     finishOrder.push(idx);
-    const rank = finishOrder.length;
+    const outPos = finishOrder.length;                                  // 1 = 이번 게임 첫 탈락
+    const rank = isLose ? (playerCount - outPos + 1) : outPos;          // lose: 첫 탈락 = N등 꼴찌
     finishRank[idx] = rank;
     const remainingActive = activeCount();
 
-    if (rank === 1) {
-      playFanfare();   // 1등 우승 빵빠레 (2인·3인 이상 모두)
-      if (remainingActive > 1) showWinBanner(name, `나머지 ${remainingActive}명은 게임 계속!`);
-      else if (playerCount === 2) showWinBanner(name, '2등도 수고했어요!');
-    } else if (remainingActive > 1) {
-      playFinishMid(); // 2등~ 중간 완주: 부드러운 완료음
+    if (isLose) {
+      if (outPos === 1 && playerCount >= 3) {
+        playLaugh();                                                    // 첫 탈락 = 꼴찌 확정 → 비웃는 소리(3인 이상)
+        showBankruptBanner(name, remainingActive);
+      } else if (remainingActive > 1) {
+        playFinishMid();                                                // 중간 탈락: 완료음
+      }
+    } else {
+      if (rank === 1) {
+        playFanfare();   // 1등 우승 빵빠레 (2인·3인 이상 모두)
+        if (remainingActive > 1) showWinBanner(name, `나머지 ${remainingActive}명은 게임 계속!`);
+        else if (playerCount === 2) showWinBanner(name, '2등도 수고했어요!');
+      } else if (remainingActive > 1) {
+        playFinishMid(); // 2등~ 중간 완주: 부드러운 완료음
+      }
     }
 
     if (remainingActive <= 1) {
@@ -2163,21 +2907,26 @@ function togglePlayerOut(idx) {
       return;
     }
 
+    const rankTxt = finishRankLabel(rank);
     if (idx === curIdx) {
       const nxt = nextActiveIdx(idx);
       curIdx = nxt;
+      if (lapAnchorBefore >= 0 && curIdx === lapAnchorBefore) turnCount++;
       startTurnTimer();
-      toast(`${name} ${finishRankLabel(rank)} 완주! ${PLAYERS[nxt].name} 차례로`, 2000);
+      toast(isLose ? `${name} 파산 · ${rankTxt}! ${PLAYERS[nxt].name} 차례로` : `${name} ${rankTxt} 완주! ${PLAYERS[nxt].name} 차례로`, 2000);
     } else {
       updatePlayUI();
-      if (rank > 1) toast(`${name} ${finishRankLabel(rank)} 완주! 남은 ${remainingActive}명`, 1800);
+      if (outPos > 1) toast(isLose ? `${name} 파산 · ${rankTxt}! 남은 ${remainingActive}명` : `${name} ${rankTxt} 완주! 남은 ${remainingActive}명`, 1800);
+      else if (isLose) toast(`${name} 파산 · ${rankTxt} 확정! 남은 ${remainingActive}명`, 1800);
     }
     return;
   }
 
-  // 완주 취소 (다시 탭) — 순위 재정렬, 게임 종료 상태였다면 이어서 재개
+  // 탈락/완주 취소 (다시 탭) — 순위 재정렬, 게임 종료 상태였다면 이어서 재개
+  const wasFirstOut = isLose && finishOrder.length > 0 && finishOrder[0] === idx;
   outFlags[idx] = false;
   finishOrder = finishOrder.filter(i => i !== idx);
+  if (isLose && wasFirstOut) stopLaugh();   // 첫 탈락 취소 → 비웃는 소리 중지
   const wasGameOver = gameOver;
   if (wasGameOver) {
     gameOver = false;
@@ -2187,10 +2936,10 @@ function togglePlayerOut(idx) {
     stopLaugh();
   }
   finishRank = new Array(6).fill(0);
-  finishOrder.forEach((i, k) => { finishRank[i] = k + 1; });
+  finishOrder.forEach((i, k) => { finishRank[i] = isLose ? (playerCount - k) : (k + 1); });
   if (wasGameOver && outFlags[curIdx]) { const nxt = nextActiveIdx(idx); if (nxt >= 0) curIdx = nxt; }
   if (wasGameOver || !timerId) startTurnTimer(); else updatePlayUI();
-  toast(`${name} 완주 취소! ${activeCount()}명 게임 이어서 진행`, 2000);
+  toast(isLose ? `${name} 파산 취소! ${activeCount()}명 게임 이어서 진행` : `${name} 완주 취소! ${activeCount()}명 게임 이어서 진행`, 2000);
 }
 
 let lastTapMs = 0;
@@ -2200,10 +2949,12 @@ function nextPlayer() {
   if (now - lastTapMs < 150) return;
   lastTapMs = now;
   ensureAudio();
-  if (gameOver || activeCount() <= 1) { toast('게임 끝! 완주한 이름을 탭하면 되돌릴 수 있어요'); return; }
+  if (gameOver || activeCount() <= 1) { toast(gameMode === 'lose' ? '게임 끝! 파산한 이름을 탭하면 되돌릴 수 있어요' : '게임 끝! 완주한 이름을 탭하면 되돌릴 수 있어요'); return; }
+  const anchor = lapAnchorIdx();
   const nxt = nextActiveIdx(curIdx);
   if (nxt < 0 || nxt === curIdx) return;
   curIdx = nxt;
+  if (anchor >= 0 && curIdx === anchor) turnCount++;   // 선까지 한 바퀴 돌면 턴 +1
   const cc = document.getElementById('colorCircle');
   if (cc) {
     cc.classList.remove('pop');
@@ -2234,6 +2985,8 @@ document.querySelectorAll('.p-opt').forEach(b => b.onclick = () => {
   const cnt = Number(b.dataset.cnt);
   playerCount = cnt;
   ls.set('bgt.cnt', String(playerCount));
+  if (starterIdx >= playerCount) starterIdx = 0;
+  turnCount = 0;
   editingColorIdx = null;
   renderSetup();
 });
@@ -2287,20 +3040,38 @@ document.addEventListener('click', (e) => {
   playClick();
 }, true);
 
-// Reset player names to P1~Pn for the selected player count
+// v15.0: 시트 안 초기화 버튼은 시트를 열 때마다 붙인다(renderColorPicker). 이 함수는 P1~P6 전체를 기본값으로 복원.
 function resetPlayerNames() {
-  for (let i = 0; i < playerCount; i++) {
+  for (let i = 0; i < 6; i++) {
     PLAYERS[i].name = `P${i + 1}`;
     ls.set(`bgt.p${i}.name`, `P${i + 1}`);
   }
   renderSetup();
-  const josa = [2, 4, 5].includes(playerCount) ? '로' : '으로';
-  toast(`P1~P${playerCount}${josa} 초기화됐어요`, 1700);
+  toast('P1~P6 이름을 초기화했어요', 1700);
 }
-document.getElementById('resetNamesBtn').onclick = resetPlayerNames;
+/* v1.5.1: 플레이어별 색상을 기본 팔레트(P1~P6 기본색)로 복원 + localStorage 저장 */
+function resetPlayerColors() {
+  for (let i = 0; i < 6; i++) {
+    const def = DEFAULT_PLAYERS[i] || DEFAULT_PLAYERS[0];
+    PLAYERS[i].color = def.color;
+    ls.set(`bgt.p${i}.color`, def.color);
+  }
+  renderSetup();
+  toast('P1~P6 색상을 기본값으로 초기화했어요', 1700);
+}
+document.getElementById('editPlayersBtn').onclick = () => {
+  editingColorIdx = (editingColorIdx === null || editingColorIdx >= playerCount) ? 0 : editingColorIdx;
+  renderSetup();
+};
 document.querySelectorAll('#shapeRow .sound-opt').forEach(b => b.onclick = () => {
   timerShape = b.dataset.shape;
   ls.set('bgt.shape', timerShape);
+  renderSetup();
+});
+/* v1.4.0: 완주 방식 토글 (먼저 나가면 우승 ↔ 먼저 나가면 꼴찌) */
+document.querySelectorAll('#modeRow .mode-card').forEach(b => b.onclick = () => {
+  modeSetting = b.dataset.mode === 'lose' ? 'lose' : 'win';
+  ls.set('bgt.mode', modeSetting);
   renderSetup();
 });
 
@@ -2309,7 +3080,13 @@ document.getElementById('startBtn').onclick = () => {
   editingColorIdx = null;
   ensureAudio();
   playSwitch();
+  starterIdx = 0;   // v1.5.3: 새 게임은 선 플레이어 P1(인덱스 0)부터
   curIdx = 0;
+  turnCount = 0;
+  gameMode = modeSetting;   // v1.4.0: 게임 시작 시점의 완주 방식을 게임에 고정
+  document.getElementById('chipHint').textContent = gameMode === 'lose'
+    ? '칩 탭 · 파산/탈락'
+    : '칩 탭 · 완주/제외';
   resetRound();          // 새 게임: 완주 순위·꼴찌·결과 오버레이 전원 초기화
   hideResult();
   clearWinBanner();
@@ -2367,7 +3144,7 @@ document.getElementById('pauseBtn').onclick = (e) => {
   e.stopPropagation();
   ensureAudio();
   paused = !paused;
-  e.currentTarget.textContent = paused ? '계속' : '일시정지';
+  setPauseUI(paused);
   updatePlayUI();
 };
 
@@ -2375,21 +3152,50 @@ document.getElementById('resetTurnBtn').onclick = (e) => {
   e.stopPropagation();
   ensureAudio();
   playSwitch();
+  // v1.5.3: 재설정(시간 리셋) 시 선 플레이어·차례·턴을 모두 P1(인덱스 0)으로 초기화
+  starterIdx = 0;
+  curIdx = 0;
+  turnCount = 0;
   if (gameOver) {
     // 꼴찌/우승 확정 상태에서 리셋 → 완주 순위·결과 전원 복원(새 게임)
     resetRound();
     hideResult();
     clearWinBanner();
     stopLaugh();
-    curIdx = 0;
     toast('전원 복원! 새 게임을 시작합니다', 1800);
   }
   startTurnTimer();
 };
 
+/* v1.5.0: 선 배지를 탭하면 다음 플레이어로 변경 + 그 플레이어 차례로 타이머 리셋 */
+document.getElementById('starterBadge').onclick = (e) => {
+  e.stopPropagation();
+  ensureAudio();
+  playClick();
+  starterIdx = (starterIdx + 1) % playerCount;
+  turnCount = 0;
+  if (running) {
+    if (gameOver) {
+      resetRound();
+      hideResult();
+      clearWinBanner();
+      stopLaugh();
+    }
+    const nxtStart = outFlags[starterIdx] ? nextActiveIdx(starterIdx) : starterIdx;
+    curIdx = nxtStart >= 0 ? nxtStart : starterIdx;
+    paused = false;
+    setPauseUI(false);
+    startTurnTimer();
+  } else {
+    updatePlayUI();
+  }
+  toast(`선: ${PLAYERS[starterIdx].name} · 타이머 리셋`, 1600);
+};
+
 document.getElementById('backSetupBtn').onclick = (e) => {
   e.stopPropagation();
   running = false;
+  turnCount = 0;
   resetRound();
   hideResult();
   clearWinBanner();
@@ -2441,6 +3247,9 @@ window.__BGT_TEST__ = {
   get volumeLevel() { return volumeLevel; },
   get volMul() { return volMul(); },
   get playerCount() { return playerCount; },
+  get starterIdx() { return starterIdx; },
+  get turnCount() { return turnCount; },
+  get curIdx() { return curIdx; },
   get bannerShowing() { return ADMOB.showing; },
   get bannerHeight() { return ADMOB.height; },
   get bannerOn() { return document.body.classList.contains('banner-on'); },
@@ -2449,6 +3258,8 @@ window.__BGT_TEST__ = {
   get finishOrder() { return finishOrder.slice(); },
   get finishRank() { return finishRank.slice(); },
   get lastPlaceIdx() { return lastPlaceIdx; },
+  get mode() { return gameMode; },
+  get modeSetting() { return modeSetting; },
   get triggers() { return { fanfare: sfxTriggers.fanfare, laugh: sfxTriggers.laugh, finishMid: sfxTriggers.finishMid }; },
   get audioState() { return audioCtx ? audioCtx.state : 'none'; },
   get laughAudio() { const a = document.getElementById('laughAudio'); return a ? { paused: a.paused, currentTime: a.currentTime, volume: a.volume, duration: a.duration, error: a.error ? a.error.code : null } : null; }

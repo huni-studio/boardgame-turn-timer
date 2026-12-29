@@ -1,5 +1,5 @@
 /* 보드게임 턴 타이머 — 오프라인 앱 셸 서비스워커 */
-const CACHE = 'bgt-shell-v8';
+const CACHE = 'bgt-shell-v15';
 const ASSETS = [
   './',
   './index.html',
