@@ -199,7 +199,7 @@ SPLASH_BG_HEX = "#071629"
 
 COLORS_XML = """<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- v1.5.0: 스플래시·창·WebView 공통 배경색 (index.html --bg / capacitor.config.json backgroundColor 와 동일) -->
+    <!-- v1.5.0: 스플래시·창·WebView 공통 배경색 (index.html 의 bg 색상 변수 · capacitor.config.json backgroundColor 와 동일) -->
     <color name="splash_bg">#071629</color>
 </resources>
 """
