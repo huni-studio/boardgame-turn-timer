@@ -85,103 +85,181 @@ def main():
     GRADLE.write_text(s, encoding="utf-8")
     print("OK: android/app/build.gradle 갱신 완료")
 
-    patch_keep_screen_on()
-    patch_webview_text_zoom()
+    patch_main_activity()
     patch_launcher_icons()
     patch_admob_manifest()
-
+    patch_splash_theme()
 
 
 # ---------------------------------------------------------------------------
-# v1.1: android 네이티브 화면 꺼짐 방지 (FLAG_KEEP_SCREEN_ON) 이중화
+# v1.1 + v1.1.1 + v1.5.0: MainActivity.java (전체 파일을 한 번에 기록 — 멱등)
+#   · FLAG_KEEP_SCREEN_ON        (v1.1)  화면 꺼짐 방지 이중화
+#   · setTextZoom(100)           (v1.1.1) 기기 시스템 글자 크기(fontScale) 무시
+#   · SplashScreen.installSplashScreen + setKeepOnScreenCondition + BgtNative 브리지 (v1.5.0)
+#       네이티브(시스템) 스플래시는 배경색 #071629 만 보여주고,
+#       HTML 오프닝 스플래시가 첫 프레임에 그려질 때까지 유지한 뒤 해제한다.
+#       → 네이티브 스플래시 → WebView HTML 스플래시 전환에서 30 버튼 크기·위치 점프 0px,
+#         배경색 깜빡임 0 (창·시스템 바·WebView 배경 모두 #071629).
 # ---------------------------------------------------------------------------
-KEEP_SCREEN_ON_ACTIVITY = """package {pkg};
+MAIN_ACTIVITY_JAVA = """package com.huni681.boardgametimer;
 
+import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+
+import androidx.core.splashscreen.SplashScreen;
 
 import com.getcapacitor.BridgeActivity;
 
-public class MainActivity extends BridgeActivity {{
+public class MainActivity extends BridgeActivity {
+    // v1.5.0: 시스템 스플래시 배경색 (styles.xml 의 splash_bg 와 같은 값)
+    private static final int SPLASH_BG = Color.parseColor("#071629");
+
+    private volatile boolean webSplashReady = false;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
     @Override
-    public void onCreate(Bundle savedInstanceState) {{
+    public void onCreate(Bundle savedInstanceState) {
+        // v1.5.0 (최우선): 시스템 스플래시는 배경색 #071629 만 보여준다
+        // (styles.xml: windowSplashScreenAnimatedIcon = transparent, windowSplashScreenBackground = splash_bg).
+        // 기본값(Theme.SplashScreen 의 ?android:colorBackground + sym_def_app_icon)은 낮/밤 모드에 따라
+        // 배경색이 달라지고, 288dp 상자(보이는 원 192dp) 정중앙에 다른 아이콘을 그려
+        // HTML 오프닝의 30 버튼(min(82vw,330px) · 화면 위쪽 35% 높이)과 크기·위치가 달라 "흔들림"으로 보였다.
+        final SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
+        // HTML 오프닝 스플래시가 실제로 그려질 때(BgtNative.splashReady())까지 시스템 스플래시 유지
+        splashScreen.setKeepOnScreenCondition(() -> !webSplashReady);
+
         // FLAG_KEEP_SCREEN_ON: 웹뷰 wakeLock 이 풀려도 타이머 화면이 꺼지지 않게 네이티브로 이중 차단
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        // v1.1.1: 기기 시스템 글자 크기(fontScale)와 무관하게 디자인된 100% 크기로 고정
-        if (getBridge() != null && getBridge().getWebView() != null) {{
-            getBridge().getWebView().getSettings().setTextZoom(100);
-        }}
-    }}
-}}
+        // 창·시스템 바도 스플래시와 같은 배경색으로 고정 (흰색·회색 번쩍임 방지)
+        getWindow().setStatusBarColor(SPLASH_BG);
+        getWindow().setNavigationBarColor(SPLASH_BG);
+
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            final WebView webView = getBridge().getWebView();
+            // v1.1.1: 기기 시스템 글자 크기(fontScale)와 무관하게 디자인된 100% 크기로 고정
+            webView.getSettings().setTextZoom(100);
+            webView.setBackgroundColor(SPLASH_BG);
+            // v1.5.0: HTML 오프닝 스플래시가 그려지면 알려주는 브리지 (index.html nativeSplashHandoff)
+            webView.addJavascriptInterface(new SplashBridge(), "BgtNative");
+        }
+        // 안전장치: 웹이 신호를 못 보내도 3초 뒤에는 스플래시를 해제한다 (무한 대기 방지)
+        mainHandler.postDelayed(this::releaseWebSplash, 3000L);
+    }
+
+    private void releaseWebSplash() {
+        if (webSplashReady) return;
+        webSplashReady = true;
+        // pre-draw 리스너가 다시 평가되어 첫 프레임을 그리도록 요청한다
+        View decor = getWindow() != null ? getWindow().getDecorView() : null;
+        if (decor != null) decor.invalidate();
+    }
+
+    private class SplashBridge {
+        @JavascriptInterface
+        public void splashReady() {
+            mainHandler.post(() -> releaseWebSplash());
+        }
+    }
+}
 """
 
 
-def patch_keep_screen_on():
-    """MainActivity.java 에 FLAG_KEEP_SCREEN_ON 추가 (이미 있으면 유지)."""
+def patch_main_activity():
+    """MainActivity.java 를 v1.5.0 전체본으로 기록한다 (매 빌드 멱등)."""
     hits = list(pathlib.Path("android/app/src/main/java").glob("**/MainActivity.java"))
     if not hits:
-        print("WARN: MainActivity.java 를 찾지 못해 KEEP_SCREEN_ON 패치를 건너뜀")
+        print("WARN: MainActivity.java 를 찾지 못해 패치를 건너뜀")
         return
     target = hits[0]
     src = target.read_text(encoding="utf-8")
-    if "FLAG_KEEP_SCREEN_ON" in src:
-        print("skip: MainActivity 이미 FLAG_KEEP_SCREEN_ON 적용됨")
+    new = MAIN_ACTIVITY_JAVA
+    if src == new:
+        print("skip: MainActivity 이미 v1.5.0 본")
         return
-    m = re.search(r"package\s+([\w.]+);", src)
-    pkg = m.group(1) if m else "com.huni681.boardgametimer"
-    if "onCreate" not in src:
-        target.write_text(KEEP_SCREEN_ON_ACTIVITY.format(pkg=pkg), encoding="utf-8")
-        print("patched: MainActivity FLAG_KEEP_SCREEN_ON 추가")
-        return
-    # onCreate 가 이미 있는 경우: super.onCreate(...) 다음 줄에 한 줄 삽입 + import 추가
-    src2 = src.replace("import android.os.Bundle;", "import android.os.Bundle;\nimport android.view.WindowManager;", 1) if "import android.os.Bundle;" in src else src
-    if "import android.view.WindowManager;" not in src2:
-        src2 = src2.replace("import com.getcapacitor.BridgeActivity;", "import android.view.WindowManager;\n\nimport com.getcapacitor.BridgeActivity;", 1)
-    src2 = re.sub(
-        r"(super\.onCreate\([^)]*\);?)",
-        r"\1\n        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);",
-        src2, count=1,
-    )
-    target.write_text(src2, encoding="utf-8")
-    print("patched: MainActivity onCreate 에 FLAG_KEEP_SCREEN_ON 삽입")
+    target.write_text(new, encoding="utf-8")
+    print("patched: MainActivity v1.5.0 (KEEP_SCREEN_ON + setTextZoom + SplashScreen 핸드오프)")
 
 
 # ---------------------------------------------------------------------------
-# v1.1.1: 안드로이드 WebView 글자 크기 고정 (기기 시스템 fontScale 무시, 항상 100%)
-#   "내 미니앱은 글씨 크기가 적당한데 다른 핸드폰에서는 너무 클 수 있다" — 일부 기기의
-#   시스템 글자 크기 설정이 WebView 렌더링을 그대로 확대하는 문제를 막는다.
+# v1.5.0 (최우선): 네이티브 스플래시 흔들림 제거 — 테마/리소스 패치
+#   · styles.xml: AppTheme.NoActionBarLaunch = Theme.SplashScreen 상속 + 배경색 splash_bg + 아이콘 투명
+#       (기본 Theme.SplashScreen 의 ?android:colorBackground + @android:drawable/sym_def_app_icon 제거)
+#     AppTheme.NoActionBar = windowBackground/상태바/내비바 splash_bg (스플래시 걷힌 뒤 흰 창 번쩍임 0)
+#   · colors.xml: splash_bg = #071629 (웹 스플래시·capacitor.config/android.backgroundColor 와 동일)
+#   · 템플릿 기본 splash.png(Capacitor 로고, 흰 배경) 11개 삭제 — 어떤 화면에도 남지 않게
 # ---------------------------------------------------------------------------
-TEXT_ZOOM_SNIPPET = (
-    "        // v1.1.1: 기기 시스템 글자 크기(fontScale)와 무관하게 디자인된 100% 크기로 고정\n"
-    "        if (getBridge() != null && getBridge().getWebView() != null) {\n"
-    "            getBridge().getWebView().getSettings().setTextZoom(100);\n"
-    "        }\n"
-)
+SPLASH_BG_HEX = "#071629"
+
+COLORS_XML = """<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- v1.5.0: 스플래시·창·WebView 공통 배경색 (index.html --bg / capacitor.config.json backgroundColor 와 동일) -->
+    <color name="splash_bg">#071629</color>
+</resources>
+"""
+
+STYLES_XML = """<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Base application theme. -->
+    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+        <!-- Customize your theme here. -->
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+    </style>
+
+    <!-- v1.5.0: 스플래시 이후 화면 테마 — 창 배경·시스템 바를 스플래시와 같은 #071629 로 고정한다.
+         (AppCompat DayNight 기본 windowBackground 는 낮 모드에서 흰색이라 첫 프레임에 번쩍일 수 있었다) -->
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:background">@null</item>
+        <item name="android:windowBackground">@color/splash_bg</item>
+        <item name="android:statusBarColor">@color/splash_bg</item>
+        <item name="android:navigationBarColor">@color/splash_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <!-- v1.5.0 (최우선): 네이티브 스플래시는 배경색 #071629 만 (아이콘 투명).
+         아이콘(30 버튼)은 HTML 오프닝 스플래시가 최종 크기·위치로 한 번만 그린다.
+         MainActivity 가 BgtNative.splashReady() 를 받을 때까지 이 스플래시를 유지한다.
+         → 네이티브 스플래시 → HTML 스플래시 전환에서 크기·위치 점프 0px, 배경색 깜빡임 0, 애니메이션 0. -->
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <item name="android:windowBackground">@color/splash_bg</item>
+        <item name="android:statusBarColor">@color/splash_bg</item>
+        <item name="android:navigationBarColor">@color/splash_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
+"""
 
 
-def patch_webview_text_zoom():
-    """MainActivity.java 의 onCreate(super.onCreate 이후)에 setTextZoom(100) 삽입 (이미 있으면 유지)."""
-    hits = list(pathlib.Path("android/app/src/main/java").glob("**/MainActivity.java"))
-    if not hits:
-        print("WARN: MainActivity.java 를 찾지 못해 setTextZoom 패치를 건너뜀")
+def patch_splash_theme():
+    """v1.5.0: 스플래시 테마(styles.xml) · 색(colors.xml) 기록 + 템플릿 기본 splash.png 삭제."""
+    res = pathlib.Path("android/app/src/main/res")
+    if not res.exists():
+        print("WARN: android/app/src/main/res 가 없어 스플래시 테마 패치를 건너뜀")
         return
-    target = hits[0]
-    src = target.read_text(encoding="utf-8")
-    if "setTextZoom(100)" in src:
-        print("skip: MainActivity 이미 setTextZoom(100) 적용됨")
-        return
-    m = re.search(r"super\.onCreate\([^)]*\)\s*;", src)
-    if not m:
-        print("WARN: MainActivity 에서 super.onCreate(...); 를 찾지 못해 setTextZoom 패치를 건너뜀")
-        return
-    line_end = src.find("\n", m.end())
-    if line_end == -1:
-        src = src + "\n"
-        line_end = len(src) - 1
-    src = src[:line_end + 1] + TEXT_ZOOM_SNIPPET + src[line_end + 1:]
-    target.write_text(src, encoding="utf-8")
-    print("patched: MainActivity setTextZoom(100) 삽입")
+    values = res / "values"
+    values.mkdir(parents=True, exist_ok=True)
+    (values / "colors.xml").write_text(COLORS_XML, encoding="utf-8")
+    (values / "styles.xml").write_text(STYLES_XML, encoding="utf-8")
+    print("patched: styles.xml / colors.xml (스플래시 배경 #071629 · 아이콘 투명)")
+    removed = 0
+    for png in sorted(res.glob("drawable*/splash.png")):
+        png.unlink()
+        removed += 1
+    print(f"patched: 템플릿 기본 splash.png 삭제 {removed}개")
 
 
 # ---------------------------------------------------------------------------

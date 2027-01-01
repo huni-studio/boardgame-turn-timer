@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#071629">
-<meta name="description" content="색깔 원을 터치하면 다음 사람으로 넘어가는 보드게임 전용 턴 타이머. 2인 무료, 최대 6인.">
+<meta name="description" content="색깔 원을 터치하면 다음 사람으로 넘어가는 보드게임 전용 턴 타이머. 2~6인 플레이와 모든 기능을 추가 구매나 잠금 없이 무료로 쓸 수 있습니다.">
 <title>보드게임 턴 타이머</title>
 <link rel="preload" as="image" href="splash-icon-pressed.webp">
 <link rel="preload" as="image" href="btn-3d-base.webp">
@@ -47,7 +47,9 @@ button { font-family: inherit; }
   flex-direction: column;
   width: 100%;
   height: auto;
-  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  /* v17: 하단 안전 영역은 각 화면의 푸터(setup-foot · ctrl-bar)가 한 번만 보정한다.
+     여기서 또 padding-bottom을 주면 안전 영역이 두 번 더해져 하단 바가 위로 떠 보인다. */
+  padding: env(safe-area-inset-top) 0 0;
   overflow: hidden;
 }
 
@@ -848,13 +850,12 @@ body {
   transition: transform 90ms ease, filter 90ms ease;
   will-change: transform, filter, opacity;
 }
-.bz-photo.bz-base { animation: bzPhotoBreath 2.6s ease-in-out infinite; }
+.bz-photo.bz-base { animation: none; }   /* v17: 오프닝 30 버튼 호흡(밝기) 애니메이션 제거 — 제자리 고정 */
 .bz-photo.bz-pressed {
   opacity: 0; visibility: hidden;
   transform: scale(.985);
   filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .52));
 }
-@keyframes bzPhotoBreath { 0%, 100% { filter: drop-shadow(0 20px 26px rgba(0, 0, 0, .5)) brightness(1); } 50% { filter: drop-shadow(0 20px 26px rgba(0, 0, 0, .5)) brightness(1.045); } }
 /* Snaps to the pressed artwork the instant the finger goes down (no opacity fade), then fades out to setup */
 .bz-wrap:active .bz-base, .bz-wrap.pressing .bz-base, .bz-wrap.pressed .bz-base {
   opacity: 0; visibility: hidden; animation: none;
@@ -1378,15 +1379,15 @@ button.meta-pill:active { transform: translateY(2px); box-shadow: inset 0 1px 0 
    · 재생 버튼 없음: 상단 물음표·톱니 아이콘 0개, 컬러 이모지 0개(전부 인라인 SVG)
    · 플레이 화면(.play) 스타일은 이 블록의 영향을 받지 않는다
    ===================================================================== */
-.setup .setup-body { padding: 6px 12px 8px; }
-.setup .setup-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.setup .setup-body { padding: 5px 12px 8px; }
+.setup .setup-head { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; }
 .setup .setup-logo { width: 46px; height: 46px; flex: 0 0 46px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .45)); }
 .setup .setup-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .setup .setup-head-txt { min-width: 0; flex: 1; }
 .setup .setup-head-txt h1 { margin: 0 0 2px; font-size: 20px; font-weight: 900; letter-spacing: -.02em; line-height: 1.15; color: #FFFFFF; white-space: nowrap; }
 .setup .setup-head-txt .sub { margin: 0; font-size: 11.5px; font-weight: 700; color: rgb(142 220 255 / .94); letter-spacing: -.01em; line-height: 1.2; white-space: nowrap; }
 
-.setup .group { padding: 8px 10px; border-radius: 16px; margin-bottom: 6px; }
+.setup .group { padding: 8px 10px; border-radius: 16px; margin-bottom: 5px; }
 .setup .g-label {
   display: flex; align-items: center; gap: 6px;
   margin: 0 0 5px; font-size: 12.5px; font-weight: 800; color: #EAF7FF; line-height: 1.1; letter-spacing: -.01em; min-width: 0;
@@ -1479,14 +1480,15 @@ button.meta-pill:active { transform: translateY(2px); box-shadow: inset 0 1px 0 
 .setup .mode-name { font-size: 14px; font-weight: 900; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap; }
 .setup .mode-sub { font-size: 10.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.15; opacity: .8; white-space: nowrap; }
 
-/* 하단 2분할 */
-.setup .split-row { display: grid; grid-template-columns: minmax(0, .93fr) minmax(0, 1.17fr); gap: 6px; margin-bottom: 6px; align-items: stretch; }
-.setup .split-row .group { display: flex; flex-direction: column; padding: 8px 8px; margin-bottom: 0; min-width: 0; }
+/* 하단 2분할 (v17: 반반 — 타이머 모양 | 효과음 설정) */
+.setup .split-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; align-items: stretch; }
+.setup .split-row .group { display: flex; flex-direction: column; padding: 7px 8px; margin-bottom: 0; min-width: 0; }
 .setup .split-row .g-label { margin-bottom: 5px; }
-.setup #shapeRow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; flex: 1; min-width: 0; }
+.setup .shape-card { justify-content: center; }
+.setup #shapeRow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; flex: 0 0 auto; min-width: 0; width: 100%; max-width: 190px; margin: 0 auto; }
 .setup #shapeRow .sound-opt.shape-opt {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  min-height: 64px; height: 100%; padding: 6px 1px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 0; height: 52px; padding: 4px 1px;
   border-radius: 11px; font-size: 11.5px; font-weight: 800; white-space: nowrap;
 }
 .setup #shapeRow .shape-ico { width: 24px; height: 24px; flex: 0 0 24px; }
@@ -1501,16 +1503,21 @@ button.meta-pill:active { transform: translateY(2px); box-shadow: inset 0 1px 0 
 .setup #soundStyleRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
 .setup #soundStyleRow .sound-opt {
   position: relative;
-  min-height: 35px; padding: 0 2px; border-radius: 9px;
+  min-height: 33px; padding: 0 2px; border-radius: 9px;
   font-size: 11px; font-weight: 800; letter-spacing: -.03em; white-space: nowrap;
 }
 .setup #soundStyleRow .sound-opt::after,
-.setup #volRow .sound-opt::after { content: ''; position: absolute; inset: -4px -2px; }
-.setup .vol-row { display: flex; align-items: center; gap: 4px; margin-top: 6px; min-width: 0; }
-.setup .vol-ico { width: 16px; height: 16px; flex: 0 0 16px; display: inline-flex; color: rgba(214, 235, 255, .88); }
-.setup .vol-ico svg { width: 100%; height: 100%; display: block; fill: currentColor; }
-.setup #volRow { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; min-width: 0; }
-.setup #volRow .sound-opt { position: relative; min-height: 32px; padding: 0 1px; border-radius: 9px; font-size: 11px; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
+.setup .vol-card #volRow .sound-opt::after { content: ''; position: absolute; inset: -4px -2px; }
+/* v17: 음량 — 풀폭 1줄 (타이머 모양·효과음 아랫줄 · 하단 게임 시작 버튼에 잘리지 않게 분리) */
+.setup .vol-card {
+  display: flex; align-items: center; gap: 8px; padding: 6px 10px; margin-bottom: 4px;
+}
+.setup .vol-card .g-label { margin: 0; flex: 0 0 auto; }
+.setup .vol-card #volRow { flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; min-width: 0; }
+.setup .vol-card #volRow .sound-opt {
+  position: relative; min-height: 36px; padding: 0 2px; border-radius: 10px;
+  font-size: 12.5px; font-weight: 800; white-space: nowrap;
+}
 
 /* 하단 CTA + 푸터 */
 .setup .setup-foot { padding: 6px 12px calc(10px + env(safe-area-inset-bottom)); background: transparent; border-top: 0; }
@@ -1565,9 +1572,10 @@ button.meta-pill:active { transform: translateY(2px); box-shadow: inset 0 1px 0 
 .top-bar .p-chip { height: 64px; padding: 5px 3px; gap: 2px; border-radius: 13px; }
 .top-bar .p-chip .chip-dot {
   width: 8px; height: 8px; flex: 0 0 8px; display: block; border-radius: 999px;
-  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .25);
+  /* v17: 모든 색상 점에 밝은 링 + 바깥 어두운 링 — 주황 칩 위 주황 점도 또렷하게 */
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .86), 0 0 0 2.6px rgba(0, 0, 0, .42);
 }
-.top-bar .p-chip.active .chip-dot { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .6); }
+.top-bar .p-chip.active .chip-dot { box-shadow: 0 0 0 1.5px #FFFFFF, 0 0 0 2.6px rgba(0, 0, 0, .55); }
 .top-bar .p-chip .chip-mark.next { opacity: 1; color: rgba(232, 244, 255, .94); font-size: 11px; font-weight: 800; letter-spacing: -.02em; }
 .top-bar .p-chip .chip-mark.wait { opacity: 1; color: rgba(156, 192, 224, .66); font-size: 11px; font-weight: 800; letter-spacing: -.02em; }
 .top-bar[data-n="5"] .p-chip .chip-mark.next, .top-bar[data-n="5"] .p-chip .chip-mark.wait,
@@ -1587,7 +1595,8 @@ button.meta-pill:active { transform: translateY(2px); box-shadow: inset 0 1px 0 
 
 .play .ctrl-bar {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
-  padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+  /* v17: 바닥 안전 영역 쪽으로 더 아래에 — 하단 여백 4px + safe-area 1회 */
+  padding: 8px 12px calc(4px + env(safe-area-inset-bottom));
   background: rgba(4, 16, 28, .55); border-top: 0;
 }
 .play .ctrl-bar .ctrl {
@@ -1605,6 +1614,221 @@ button.meta-pill:active { transform: translateY(2px); box-shadow: inset 0 1px 0 
 .ctrl-ico { width: 22px; height: 22px; flex: 0 0 22px; display: inline-flex; }
 .ctrl-ico svg { width: 100%; height: 100%; display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .ctrl-txt { line-height: 1.1; white-space: nowrap; }
+
+/* =====================================================================
+   v16.0 추가 (2026-12-29)
+   1) 장고 통계 — 결과표(.res-row) 이름 아래 한 줄: 총 시간 · 턴당 평균
+   2) 게임 이름 — 설정 '제한 시간' 카드 헤더 pill / 플레이 타이머 위 pill + 선택 시트
+   3) 판 기록 — 설정 '게임 방식' 헤더의 작은 '기록' pill → 별도 기록 화면
+   ===================================================================== */
+
+/* 1) 결과표 장고 통계 */
+.res-main { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; flex: 1; }
+.res-stat {
+  font-size: 12.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2;
+  color: rgba(214, 235, 255, .84); font-variant-numeric: tabular-nums;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.res-row.rank-1 .res-stat { color: rgba(255, 243, 190, .94); }
+.res-row.is-last .res-stat { color: rgba(255, 220, 227, .9); }
+.res-row.is-second .res-stat { color: rgba(230, 236, 244, .9); }
+.result-list { max-height: calc(100vh - 230px); overflow-y: auto; scrollbar-width: none; }
+.result-list::-webkit-scrollbar { display: none; }
+
+/* 2) 게임 이름 pill — 설정: '제한 시간 (1턴)' 헤더 오른쪽 (높이 변화 0) */
+/* 2) 게임 이름 pill — 설정: '제한 시간 (1턴)' 헤더 오른쪽 (v17: 힌트 배지 삭제로 자리 확보) */
+.setup .g-label .game-pill {
+  flex: 0 0 auto; margin-left: auto; max-width: 158px; min-width: 0; padding: 4px 8px;
+  font-size: 10.5px; gap: 3px;
+}
+.setup .g-label .game-pill .gp-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.setup .g-label .game-pill .gp-caret { width: 9px; height: 9px; flex: 0 0 9px; margin-left: 1px; opacity: .85; }
+.setup .g-label .game-pill.empty { border-style: dashed; border-color: rgba(125, 200, 255, .5); color: #CFEBFF; }
+
+/* 2) 게임 이름 pill — 플레이: 타이머 위 여유 공간(칩 힌트 아래 · 타이머 위) */
+.play-game-row { flex: 0 0 auto; display: flex; justify-content: center; padding: 4px 12px 0; }
+.play-game-pill {
+  appearance: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 44px; max-width: calc(100vw - 32px); padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 200, 255, .3);
+  background: linear-gradient(180deg, rgba(30, 66, 103, .92) 0%, rgba(18, 44, 73, .92) 100%);
+  color: #EAF7FF; font: inherit; font-size: 14px; font-weight: 800; letter-spacing: -.01em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 2px 4px rgba(0, 0, 0, .3);
+  transition: transform 80ms ease, border-color 120ms ease;
+}
+.play-game-pill:active { transform: translateY(1px); border-color: rgba(46, 242, 201, .55); }
+.play-game-pill .pgp-lbl { font-size: 11.5px; font-weight: 800; color: rgba(159, 247, 228, .92); letter-spacing: 0; }
+.play-game-pill .pgp-name { min-width: 0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.play-game-pill .pgp-caret { width: 12px; height: 12px; flex: 0 0 12px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+.play-game-pill.empty { border-style: dashed; border-color: rgba(125, 200, 255, .45); }
+.play-game-pill.empty .pgp-name { font-weight: 700; color: rgba(214, 235, 255, .86); }
+
+/* 2) 게임 고르기 시트 */
+.gp-overlay, .rec-overlay {
+  position: fixed; inset: 0; z-index: 70;
+  display: flex; justify-content: center;
+  background: rgba(2, 9, 18, .8);
+}
+.gp-overlay { align-items: flex-end; padding: 16px 12px calc(14px + env(safe-area-inset-bottom)); }
+.gp-sheet {
+  width: 100%; max-width: 480px; max-height: calc(100vh - 76px);
+  display: flex; flex-direction: column; padding: 14px;
+  border-radius: 22px; background: linear-gradient(180deg, #11304E 0%, #0B2138 100%);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 24px 60px rgba(0, 0, 0, .65);
+  animation: sheetUp .22s cubic-bezier(.2, .8, .2, 1);
+}
+.gp-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+.gp-title, .rec-title { margin: 0; font-size: 19px; font-weight: 900; color: #FFFFFF; letter-spacing: -.02em; line-height: 1.2; }
+.gp-title { min-width: 0; flex: 1 1 auto; }
+.gp-tools { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+.gp-close {
+  appearance: none; border: 0; cursor: pointer; flex: 0 0 auto;
+  border-radius: 10px; min-height: 40px; padding: 0 14px;
+  background: linear-gradient(180deg, #2C5781 0%, #183B5E 100%); color: #EAF7FF;
+  font: inherit; font-size: 13.5px; font-weight: 800;
+  box-shadow: 0 2px 0 var(--edge), 0 4px 8px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+.gp-close:active { transform: translateY(1px); }
+/* v17: 기본 목록 복원 — 작은 보조 버튼 (2단계 확인) */
+.gp-restore {
+  appearance: none; cursor: pointer; flex: 0 0 auto;
+  min-height: 40px; padding: 0 9px; border-radius: 10px;
+  border: 1px solid rgba(125, 200, 255, .28); background: rgba(4, 16, 28, .35);
+  color: rgba(214, 235, 255, .84); font: inherit; font-size: 11px; font-weight: 800; white-space: nowrap;
+}
+.gp-restore:active { transform: translateY(1px); }
+.gp-restore.arming {
+  border-color: transparent; color: #FFFFFF;
+  background: linear-gradient(180deg, #E11D48 0%, #9F1239 100%);
+}
+.gp-list {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  display: flex; flex-direction: column; gap: 5px; padding: 2px 2px 6px;
+}
+.gp-list::-webkit-scrollbar { display: none; }
+.gp-grp { padding: 6px 2px 2px; font-size: 11.5px; font-weight: 800; color: rgba(159, 247, 228, .88); letter-spacing: -.01em; }
+.gp-empty { padding: 26px 8px; text-align: center; font-size: 13px; font-weight: 700; color: rgba(214, 235, 255, .7); line-height: 1.45; }
+/* v17: 한 줄 = [게임 선택 버튼][잠금][삭제] */
+.gp-row { flex: 0 0 auto; display: flex; align-items: stretch; gap: 4px; min-width: 0; }
+.gp-item {
+  appearance: none; cursor: pointer; flex: 1 1 auto; min-width: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 46px; padding: 6px 12px; border-radius: 12px;
+  border: 1px solid rgba(125, 200, 255, .22);
+  background: linear-gradient(180deg, #1E4267 0%, #122C49 100%);
+  color: #EAF7FF; font: inherit; font-size: 14px; font-weight: 800; letter-spacing: -.02em; text-align: left;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 2px 0 rgba(3, 15, 27, .85);
+}
+.gp-item:active { transform: translateY(1px); }
+.gp-item .gp-gname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gp-item .gp-gsec { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: #9FF7E4; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gp-item.sel {
+  border-color: transparent; background: linear-gradient(180deg, #5AF8DC 0%, #1ECFA9 100%);
+  color: var(--accent-ink); box-shadow: 0 2px 0 var(--accent-edge);
+}
+.gp-item.sel .gp-gsec { color: rgba(4, 36, 29, .85); }
+.gp-lock, .gp-del {
+  appearance: none; cursor: pointer; flex: 0 0 44px; width: 44px; min-height: 46px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 12px; padding: 0; font: inherit;
+}
+.gp-lock {
+  border: 1px solid rgba(125, 200, 255, .22);
+  background: linear-gradient(180deg, #1E4267 0%, #122C49 100%);
+  color: #CFEBFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 2px 0 rgba(3, 15, 27, .85);
+}
+.gp-lock svg { width: 20px; height: 20px; display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.gp-lock.locked { border-color: rgba(250, 204, 21, .5); color: #FDE68A; }
+.gp-lock:active, .gp-del:active:not(:disabled) { transform: translateY(1px); }
+.gp-del {
+  border: 1px solid rgba(244, 63, 94, .42); background: rgba(244, 63, 94, .12);
+  color: #FFC2CC; font-size: 12px; font-weight: 800;
+}
+.gp-del:disabled { opacity: .26; cursor: default; }
+.gp-custom { display: flex; gap: 5px; margin-top: 4px; padding-top: 10px; border-top: 1px solid rgba(125, 200, 255, .16); }
+.gp-input {
+  flex: 1; min-width: 0; min-height: 46px; border-radius: 12px;
+  border: 1px solid var(--line); background: #051422; color: #FFFFFF;
+  font: inherit; font-size: 15px; font-weight: 800; padding: 0 12px; user-select: text;
+}
+.gp-input:focus { outline: none; border-color: var(--accent); }
+.gp-input::placeholder { color: rgba(214, 235, 255, .5); font-weight: 700; }
+.gp-sec-inp { flex: 0 0 58px; width: 58px; padding: 0 4px; text-align: center; font-size: 14.5px; appearance: textfield; -moz-appearance: textfield; }
+.gp-sec-inp::-webkit-outer-spin-button, .gp-sec-inp::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.gp-apply {
+  appearance: none; border: 0; cursor: pointer; flex: 0 0 auto; min-height: 46px; padding: 0 13px;
+  border-radius: 12px; background: linear-gradient(180deg, #56F8DB 0%, #1CC9A4 100%);
+  color: var(--accent-ink); font: inherit; font-size: 14px; font-weight: 900; white-space: nowrap;
+  box-shadow: 0 3px 0 var(--accent-edge), inset 0 2px 0 rgba(255, 255, 255, .5);
+}
+.gp-apply:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--accent-edge); }
+.gp-hint { margin: 8px 2px 0; font-size: 11px; font-weight: 700; color: rgba(214, 235, 255, .64); line-height: 1.35; }
+
+/* 3) 기록 pill — 설정 '게임 방식' 헤더 오른쪽 (작고 납작하게: 6인도 한 화면 유지) */
+.setup .g-label .rec-pill {
+  padding: 3px 9px; font-size: 10.5px; gap: 4px; min-height: 19px;
+}
+.setup .g-label .rec-pill svg { width: 10px; height: 10px; flex: 0 0 10px; }
+.setup .setup-body { padding-bottom: 4px; }
+
+/* 3) 판 기록 화면 (v17: 최근 5판 · 카드별 삭제 · 전체 지우기는 상단 헤더) */
+.rec-overlay { align-items: center; padding: calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom)); }
+.rec-screen {
+  width: 100%; max-width: 480px; max-height: 100%;
+  display: flex; flex-direction: column; min-height: 0; padding: 14px;
+  border-radius: 22px; background: linear-gradient(180deg, #11304E 0%, #0B2138 100%);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 24px 60px rgba(0, 0, 0, .65);
+  animation: sheetUp .22s cubic-bezier(.2, .8, .2, 1);
+}
+.rec-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+.rec-head-txt { min-width: 0; flex: 1 1 auto; }
+.rec-head-btns { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+.rec-summary { margin: 4px 0 0; font-size: 12px; font-weight: 700; color: rgba(214, 235, 255, .68); line-height: 1.3; }
+.rec-list {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  display: flex; flex-direction: column; gap: 7px; padding: 2px 2px 4px;
+}
+.rec-list::-webkit-scrollbar { display: none; }
+.rec-row {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+  padding: 9px 10px 9px 12px; border-radius: 14px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(125, 200, 255, .18);
+}
+.rec-main { flex: 1 1 auto; min-width: 0; }
+/* v17: 게임 이름을 첫 줄 주인공으로(삭제 버튼 자리를 내줘도 긴 이름이 잘리지 않게) · 날짜는 아래 줄 */
+.rec-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.rec-date { display: block; margin-top: 3px; font-size: 12px; font-weight: 800; color: rgba(214, 235, 255, .72); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rec-count { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: #9FF7E4; background: rgba(46, 242, 201, .14); border: 1px solid rgba(46, 242, 201, .3); border-radius: 999px; padding: 2px 7px; line-height: 1.2; white-space: nowrap; }
+.rec-game { min-width: 0; flex: 1 1 auto; font-size: 15.5px; font-weight: 900; color: #FFFFFF; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec-game.none { font-size: 13.5px; font-weight: 800; color: rgba(214, 235, 255, .55); }
+.rec-ranks { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 5px 12px; }
+.rec-rk { display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; font-weight: 800; color: #EAF7FF; white-space: nowrap; }
+.rec-rk b { font-size: 12px; font-weight: 900; color: rgba(159, 247, 228, .9); }
+.rec-rk.r1 b { color: #FDE68A; }
+.rec-rk.rl b { color: #FFC2CC; }
+.rec-rk i { width: 10px; height: 10px; flex: 0 0 10px; border-radius: 999px; display: inline-block; box-shadow: 0 0 0 1.2px rgba(255, 255, 255, .45); }
+.rec-del {
+  appearance: none; cursor: pointer; flex: 0 0 auto; align-self: center;
+  min-height: 44px; min-width: 44px; padding: 0 10px; border-radius: 11px;
+  border: 1px solid rgba(244, 63, 94, .42); background: rgba(244, 63, 94, .12);
+  color: #FFC2CC; font: inherit; font-size: 12px; font-weight: 800;
+  transition: transform 80ms ease, background 120ms ease;
+}
+.rec-del:active { transform: translateY(1px); background: rgba(244, 63, 94, .2); }
+.rec-empty { padding: 48px 10px; text-align: center; color: rgba(214, 235, 255, .72); font-size: 14px; font-weight: 700; line-height: 1.5; }
+.rec-clear {
+  appearance: none; flex: 0 0 auto; min-height: 40px; padding: 0 10px; border-radius: 10px;
+  border: 1px solid rgba(244, 63, 94, .45); background: rgba(244, 63, 94, .12);
+  color: #FFC2CC; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  transition: transform 80ms ease, background 120ms ease;
+}
+.rec-clear:active { transform: translateY(1px); }
+.rec-clear.arming { background: linear-gradient(180deg, #E11D48 0%, #9F1239 100%); color: #FFFFFF; border-color: transparent; }
+
 </style>
 </head>
 <body>
@@ -1631,7 +1855,7 @@ button.meta-pill:active { transform: translateY(2px); box-shadow: inset 0 1px 0 
     </div>
     <div class="splash-foot">
       <div class="splash-badge">훈이 스튜디오</div>
-      <div class="splash-ver">HUNI STUDIO · v1.4.0</div>
+      <div class="splash-ver">HUNI STUDIO · v1.5.0</div>
     </div>
   </div>
 
@@ -1651,7 +1875,7 @@ button.meta-pill:active { transform: translateY(2px); box-shadow: inset 0 1px 0 
         <div class="g-label">
           <span class="g-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg></span>
           <span>제한 시간 (1턴)</span>
-          <span class="g-hint">5초 단위 조절</span>
+          <button type="button" class="g-pill game-pill empty" id="setupGameBtn" aria-label="게임 이름 고르기"><span class="gp-name">게임 선택</span><svg class="gp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg></button>
         </div>
         <div class="row-btns c4" id="secRow">
           <button type="button" class="opt t-opt active" data-sec="30">30초</button>
@@ -1700,6 +1924,7 @@ button.meta-pill:active { transform: translateY(2px); box-shadow: inset 0 1px 0 
         <div class="g-label">
           <span class="g-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg></span>
           <span>게임 방식</span>
+          <button type="button" class="g-pill rec-pill" id="recOpenBtn" aria-label="판 기록 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2v2H4V6zm4 0h12v2H8V6zM4 11h2v2H4v-2zm4 0h12v2H8v-2zm-4 5h2v2H4v-2zm4 0h12v2H8v-2z"/></svg>기록</button>
         </div>
         <div class="mode-row" id="modeRow">
           <button type="button" class="mode-card active" data-mode="win">
@@ -1738,14 +1963,19 @@ button.meta-pill:active { transform: translateY(2px); box-shadow: inset 0 1px 0 
             <button type="button" class="sound-opt" data-sfx="pop">경쾌 팝</button>
             <button type="button" class="sound-opt" data-sfx="arcade">게임음</button>
           </div>
-          <div class="vol-row">
-            <span class="vol-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg></span>
-            <div class="vol-btns" id="volRow">
-              <button type="button" class="sound-opt" data-vol="small">작게</button>
-              <button type="button" class="sound-opt" data-vol="mid">중간</button>
-              <button type="button" class="sound-opt active" data-vol="large">크게</button>
-            </div>
-          </div>
+        </div>
+      </div>
+
+      <!-- v17: 음량 — 풀폭 1줄 (타이머 모양·효과음 아랫줄 · 하단 게임 시작 버튼에 잘리지 않게 분리) -->
+      <div class="group vol-card">
+        <div class="g-label">
+          <span class="g-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg></span>
+          <span>음량</span>
+        </div>
+        <div class="vol-btns" id="volRow">
+          <button type="button" class="sound-opt" data-vol="small">작게</button>
+          <button type="button" class="sound-opt" data-vol="mid">중간</button>
+          <button type="button" class="sound-opt active" data-vol="large">크게</button>
         </div>
       </div>
     </div>
@@ -1772,6 +2002,9 @@ button.meta-pill:active { transform: translateY(2px); box-shadow: inset 0 1px 0 
       <span class="meta-turn" id="turnPill" aria-live="polite"><span class="mp-val" id="turnNum">0</span><span class="mp-lbl">턴</span></span>
     </div>
     <div class="chip-hint" id="chipHint">칩 탭 · 완주/제외</div>
+    <div class="play-game-row">
+      <button type="button" class="play-game-pill empty" id="playGameBtn" aria-label="게임 이름 고르기"><span class="pgp-lbl">게임</span><span class="pgp-name">고르기</span><svg class="pgp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
     <div class="tap-zone" id="tapZone" role="button" aria-label="터치해서 턴 넘기기">
       <div class="turn-badge" id="turnBadge">P1 차례</div>
       <div class="circle-wrap">
@@ -1812,17 +2045,55 @@ button.meta-pill:active { transform: translateY(2px); box-shadow: inset 0 1px 0 
     <button type="button" class="result-close" id="resultCloseBtn">확인</button>
   </div>
 </div>
+<div class="gp-overlay" id="gpOverlay" hidden>
+  <div class="gp-sheet" role="dialog" aria-modal="true" aria-labelledby="gpTitle">
+    <div class="gp-head">
+      <h2 class="gp-title" id="gpTitle">게임 고르기</h2>
+      <div class="gp-tools">
+        <button type="button" class="gp-restore" id="gpRestoreBtn">기본 목록 복원</button>
+        <button type="button" class="gp-close" id="gpCloseBtn">닫기</button>
+      </div>
+    </div>
+    <div class="gp-list" id="gpList"></div>
+    <div class="gp-custom">
+      <input type="text" class="gp-input" id="gpCustomInput" maxlength="16" placeholder="게임 이름" autocomplete="off" enterkeyhint="done">
+      <input type="number" class="gp-input gp-sec-inp" id="gpSecInput" min="10" max="300" step="5" inputmode="numeric" placeholder="초" aria-label="제한 시간(초)">
+      <button type="button" class="gp-apply" id="gpCustomBtn">추가</button>
+    </div>
+    <p class="gp-hint">목록에서 고르면 권장 시간으로 바뀌어요. 이름만 입력해 추가하면 시간은 그대로. 자물쇠를 풀면 삭제할 수 있어요.</p>
+  </div>
+</div>
+<div class="rec-overlay" id="recOverlay" hidden>
+  <div class="rec-screen" role="dialog" aria-modal="true" aria-labelledby="recTitle">
+    <div class="rec-head">
+      <div class="rec-head-txt">
+        <h2 class="rec-title" id="recTitle">판 기록</h2>
+        <p class="rec-summary" id="recSummary"></p>
+      </div>
+      <div class="rec-head-btns">
+        <button type="button" class="rec-clear" id="recClearBtn" hidden>전체 지우기</button>
+        <button type="button" class="gp-close" id="recCloseBtn">닫기</button>
+      </div>
+    </div>
+    <div class="rec-list" id="recList"></div>
+  </div>
+</div>
 <audio id="laughAudio" src="laugh.mp3" preload="auto" hidden></audio>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* =====================================================================
-   보드게임 턴 타이머 — Google Play 출시용 웹앱 (v1.3.0)
+   보드게임 턴 타이머 — Google Play 출시용 웹앱 (bgt-shell-v18 / v1.5.0)
+   · v1.5.0(versionCode 8): 개인 미니앱 v17 전체 반영 + 네이티브 스플래시 핸드오프
+     (시스템 스플래시는 배경색만 → HTML 오프닝 스플래시가 그려지면 BgtNative.splashReady())
    · 2~6인 전원 무료 (유료 결제 잠금·결제 모달 없음)
    · Google AdMob 배너: '설정' 화면 하단에만 표시, 타이머(게임)·오프닝에서는 숨김
    · v1.3.0: 첫 진입 흔들림 제거 · 빵빠레 미리듣기/진동 토글 삭제 · 완주 순위(1등 빵빠레,
      마지막 1명 꼴찌 비웃는 소리, 2인은 빵빠레만) · 최종 순위표
+   · v17(bgt-shell-v17): 설정 2~4인 한 화면(모양·효과음 반반 + 음량 풀폭) · 칩 색상 점 링 ·
+     하단 바 안전영역 · 오프닝 고정 · 게임 목록 10종+추가/삭제/잠금/복원 · 판 기록 최근 5판+개별/전체 삭제
    ===================================================================== */
+const BGT_SHELL = 'bgt-shell-v18';
 
 /* ---------- 안전한 저장소 헬퍼 ---------- */
 const ls = {
@@ -2090,6 +2361,62 @@ let finishOrder = [];
 let lastPlaceIdx = -1;
 let gameOver = false;
 let winBannerTimer = null;
+
+/* ===== v16.0: 장고 통계(결과표 전용) · 판 기록 · 게임 이름 ===== */
+let statMs = new Array(6).fill(0);      // 플레이어별 실제 생각 시간(ms) — 일시정지 제외
+let statTurns = new Array(6).fill(0);   // 플레이어별 턴 수
+let statSegIdx = -1;                    // 현재 측정 중인 플레이어
+let statSegStart = 0;                   // 현재 구간 시작 시각(performance.now)
+let statSegOn = false;                  // 측정 중 여부
+let roundId = Date.now();               // 이번 판 고유 id (같은 판은 기록 1건만)
+let turnLimitSec = limitSec;            // 시작한 현재 턴의 제한 시간(도중 게임 변경에도 링 비율 안 깨짐)
+const REC_PREFIX = 'bgt.rec.';
+const REC_MAX = 5;                      // v17: 최근 5판만 보관
+/* ===== v17.0: 게임 목록 개편 =====
+   · 기본 프리셋 = 대표 턴 대기 게임 10종 (30/60/90초)
+   · 사용자 직접 추가(이름 + 제한 시간 초) · 개별 삭제 · 행별 잠금(기본 10종은 잠금 상태로 시작)
+   · 목록 전체는 localStorage 'bgt.games' 한 키에 JSON으로 저장 */
+const GAME_DEFS = [
+  { name: '루미큐브', sec: 30 },
+  { name: '스플렌더', sec: 30 },
+  { name: '카르카손', sec: 30 },
+  { name: '아줄', sec: 30 },
+  { name: '카탄', sec: 60 },
+  { name: '버건디의 성', sec: 60 },
+  { name: '윙스팬', sec: 90 },
+  { name: '테라포밍 마스', sec: 90 },
+  { name: '아크 노바', sec: 90 },
+  { name: '브라스', sec: 90 }
+];
+const GAMES_KEY = 'bgt.games';
+const GAME_SEC_MIN = 10, GAME_SEC_MAX = 300;
+function makeDefaultGames() {
+  return GAME_DEFS.map(d => ({ id: 'd:' + d.name, name: d.name, sec: d.sec, locked: true, custom: false }));
+}
+function loadGames() {
+  let arr = null;
+  const raw = ls.get(GAMES_KEY, '');
+  if (raw) { try { arr = JSON.parse(raw); } catch { arr = null; } }
+  if (!Array.isArray(arr)) return makeDefaultGames();
+  const seen = new Set(); const out = [];
+  arr.forEach((g, i) => {
+    if (!g || typeof g !== 'object') return;
+    const name = String(g.name == null ? '' : g.name).trim().slice(0, 16);
+    if (!name || seen.has(name)) return;
+    let sec = Number(g.sec); if (!Number.isFinite(sec)) sec = 30;
+    sec = Math.min(GAME_SEC_MAX, Math.max(GAME_SEC_MIN, Math.round(sec)));
+    seen.add(name);
+    out.push({ id: String(g.id || ('g' + i)), name, sec, locked: !!g.locked, custom: !!g.custom });
+  });
+  return out;
+}
+let games = loadGames();
+function saveGames() { ls.set(GAMES_KEY, JSON.stringify(games)); }
+let gameName = String(ls.get('bgt.game', '') || '').trim().slice(0, 16);
+/* 예전에 저장해 둔 게임 이름이 새 목록에 없어도 깨지지 않게: 직접 추가한 게임으로 목록에 얹어 둔다 */
+if (gameName && !games.some(g => g.name === gameName)) {
+  games.push({ id: 'c:migrated:' + Date.now(), name: gameName, sec: limitSec, locked: false, custom: true });
+}
 /* 테스트/디버그용 트리거 카운터 (UI에는 노출하지 않음) */
 const sfxTriggers = { fanfare: 0, laugh: 0, finishMid: 0 };
 
@@ -2484,6 +2811,7 @@ function renderSetup() {
   document.querySelectorAll('#shapeRow .sound-opt').forEach(b => b.classList.toggle('active', b.dataset.shape === timerShape));
   document.querySelectorAll('#volRow .sound-opt').forEach(b => b.classList.toggle('active', b.dataset.vol === volumeLevel));
   document.querySelectorAll('#modeRow .mode-card').forEach(b => b.classList.toggle('active', b.dataset.mode === modeSetting));
+  renderGameButtons();
 }
 
 /* ---------- 토스트 ---------- */
@@ -2525,6 +2853,7 @@ function setPauseUI(pausedState) {
 
 function startTurnTimer() {
   stopLoops();
+  turnLimitSec = limitSec;
   remaining = limitSec;
   paused = false;
   setPauseUI(false);
@@ -2674,7 +3003,7 @@ function updatePlayUI() {
     }
   }
 
-  const pct = gameOver ? 100 : (remaining <= 0 ? 100 : Math.max(0, Math.min(100, (remaining / limitSec) * 100)));
+  const pct = gameOver ? 100 : (remaining <= 0 ? 100 : Math.max(0, Math.min(100, (remaining / (turnLimitSec || limitSec)) * 100)));
   /* v15.0: 남은 시간에 따른 진행 링 색상 — 6초 이상 민트 / 1~5초 앰버 / 0초 이하 빨강 (원형·사각·육각 공통, 글로우도 함께 변경) */
   const ringCol = gameOver ? '#2EF2C9' : (remaining <= 0 ? '#FF4D57' : (remaining <= 5 ? '#FFB020' : '#2EF2C9'));
   const ringSvg = document.getElementById('ringSvg');
@@ -2783,6 +3112,86 @@ function clearWinBanner() {
   if (el) { el.classList.remove('show'); el.classList.remove('bankrupt'); }
 }
 
+/* ===== v16.0: 장고 통계 도우미 — 실제로 흐른 생각 시간만 누적(일시정지 제외) ===== */
+function statReset() {
+  statMs = new Array(6).fill(0);
+  statTurns = new Array(6).fill(0);
+  statSegIdx = -1; statSegStart = 0; statSegOn = false;
+}
+function statFlush() {
+  if (!statSegOn || statSegIdx < 0) return;
+  const now = performance.now();
+  if (now > statSegStart) statMs[statSegIdx] = (statMs[statSegIdx] || 0) + (now - statSegStart);
+  statSegStart = now;
+}
+function statBeginTurn() {               // 새 턴 시작: 직전 구간 마감 → curIdx 턴 +1 → 측정 시작
+  statFlush();
+  if (curIdx >= 0 && curIdx < playerCount) {
+    statTurns[curIdx] = (statTurns[curIdx] || 0) + 1;
+    statSegIdx = curIdx; statSegStart = performance.now(); statSegOn = true;
+  }
+}
+function statPause() { statFlush(); statSegOn = false; }
+function statResume() {
+  if (!statSegOn && running && !gameOver) {
+    statSegIdx = curIdx; statSegStart = performance.now(); statSegOn = true;
+  }
+}
+function statStop() { statFlush(); statSegOn = false; statSegIdx = -1; }
+function statTimeText(totalSec) {
+  if (totalSec < 60) return `${totalSec}초`;
+  return `${Math.floor(totalSec / 60)}분 ${totalSec % 60}초`;
+}
+function statLineFor(idx) {
+  const secRaw = Math.max(0, (statMs[idx] || 0) / 1000);
+  const totalSec = Math.round(secRaw);
+  const turns = statTurns[idx] || 0;
+  const denom = turns > 0 ? turns : 6;    // 턴 수 0이면 나눔 6 → "0초"
+  const avgSec = Math.round(secRaw / denom);
+  return `총 ${statTimeText(totalSec)} · 평균 ${avgSec}초`;
+}
+
+/* ===== v16.0: 판 기록 저장소 (한 판 = 한 키 bgt.rec.<id> · v17: 최근 5판) ===== */
+function listRecords() {
+  const out = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(REC_PREFIX)) continue;
+      try {
+        const r = JSON.parse(localStorage.getItem(k));
+        if (r && Array.isArray(r.order)) out.push(r);
+      } catch {}
+    }
+  } catch {}
+  out.sort((a, b) => (b.at || 0) - (a.at || 0));
+  return out;
+}
+function saveRecord() {
+  const order = [];
+  for (let r = 1; r <= playerCount; r++) {
+    const idx = finishRank.findIndex(x => x === r);
+    if (idx >= 0) order.push({ rank: r, name: PLAYERS[idx].name, color: PLAYERS[idx].color });
+  }
+  if (order.length < playerCount) return;   // 순위가 다 안 정해지면 저장하지 않음
+  const id = String(roundId || Date.now());
+  const rec = { id, at: Date.now(), game: gameName || '', count: playerCount, order };
+  ls.set(REC_PREFIX + id, JSON.stringify(rec));
+  const all = listRecords();
+  all.slice(REC_MAX).forEach(r => { try { localStorage.removeItem(REC_PREFIX + r.id); } catch {} });
+}
+/* v17: 예전(v16)에 쌓인 최대 20판 기록도 시작할 때 최근 5판만 남기고 정리 */
+try {
+  listRecords().slice(REC_MAX).forEach(r => { try { localStorage.removeItem(REC_PREFIX + r.id); } catch {} });
+} catch {}
+function fmtRecDate(ts) {
+  const d = new Date(ts);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  const md = `${d.getMonth() + 1}월 ${d.getDate()}일 ${hh}:${mm}`;
+  return d.getFullYear() === new Date().getFullYear() ? md : `${d.getFullYear()}년 ${md}`;
+}
+
 function showResult() {
   const overlay = document.getElementById('resultOverlay');
   const title = document.getElementById('resultTitle');
@@ -2811,9 +3220,10 @@ function showResult() {
     let lbl;
     if (isLastRow) lbl = is2p ? '2등' : `${playerCount}등 꼴찌`;
     else lbl = finishRankLabel(r);
-    rows.push(`<div class="res-row ${rowCls}"><span class="res-rank">${lbl}</span><span class="res-dot" style="background:${PLAYERS[idx].color}"></span><span class="res-name">${escHtml(PLAYERS[idx].name)}</span></div>`);
+    rows.push(`<div class="res-row ${rowCls}"><span class="res-rank">${lbl}</span><span class="res-dot" style="background:${PLAYERS[idx].color}"></span><span class="res-main"><span class="res-name">${escHtml(PLAYERS[idx].name)}</span><span class="res-stat">${statLineFor(idx)}</span></span></div>`);
   }
   list.innerHTML = rows.join('');
+  list.scrollTop = 0;
   overlay.hidden = false;
 }
 function hideResult() {
@@ -2828,6 +3238,8 @@ function resetRound() {
   lastPlaceIdx = -1;
   gameOver = false;
   turnCount = 0;
+  statReset();
+  roundId = Date.now();
   const fanfareRow = document.getElementById('fanfareRow');
   if (fanfareRow) fanfareRow.hidden = true;
   document.body.classList.remove('fanfare-on');
@@ -2836,6 +3248,7 @@ function resetRound() {
 /* v1.4.0: 게임 종료 — win 모드: 마지막 1명 꼴찌(3인+ 비웃는 소리 / 2인 빵빠레만) · lose 모드: 마지막 생존자 1등 우승 + 빵빠레 */
 function finishGame() {
   stopLoops();
+  statStop();
   paused = false;
   setPauseUI(false);
   const survivorIdx = outFlags.findIndex((o, i) => i < playerCount && !o);   // 끝까지 안 나간 1명
@@ -2861,6 +3274,7 @@ function finishGame() {
   }
   clearWinBanner();
   hideToast();
+  saveRecord();     // v16.0: 판이 끝나면 자동으로 기록 한 판 저장(같은 판은 덮어쓰기)
   showResult();
 }
 
@@ -2913,6 +3327,7 @@ function togglePlayerOut(idx) {
       curIdx = nxt;
       if (lapAnchorBefore >= 0 && curIdx === lapAnchorBefore) turnCount++;
       startTurnTimer();
+      statBeginTurn();
       toast(isLose ? `${name} 파산 · ${rankTxt}! ${PLAYERS[nxt].name} 차례로` : `${name} ${rankTxt} 완주! ${PLAYERS[nxt].name} 차례로`, 2000);
     } else {
       updatePlayUI();
@@ -2938,7 +3353,7 @@ function togglePlayerOut(idx) {
   finishRank = new Array(6).fill(0);
   finishOrder.forEach((i, k) => { finishRank[i] = isLose ? (playerCount - k) : (k + 1); });
   if (wasGameOver && outFlags[curIdx]) { const nxt = nextActiveIdx(idx); if (nxt >= 0) curIdx = nxt; }
-  if (wasGameOver || !timerId) startTurnTimer(); else updatePlayUI();
+  if (wasGameOver || !timerId) { startTurnTimer(); statResume(); } else updatePlayUI();
   toast(isLose ? `${name} 파산 취소! ${activeCount()}명 게임 이어서 진행` : `${name} 완주 취소! ${activeCount()}명 게임 이어서 진행`, 2000);
 }
 
@@ -2963,6 +3378,7 @@ function nextPlayer() {
   }
   playSwitch();
   startTurnTimer();
+  statBeginTurn();
 }
 
 /* ---------- 이벤트 바인딩 ---------- */
@@ -3075,6 +3491,241 @@ document.querySelectorAll('#modeRow .mode-card').forEach(b => b.onclick = () => 
   renderSetup();
 });
 
+/* ===== v16.0: 게임 이름 선택 · 판 기록 화면 ===== */
+function renderGameButtons() {
+  const sBtn = document.getElementById('setupGameBtn');
+  if (sBtn) {
+    const nm = sBtn.querySelector('.gp-name');
+    if (nm) nm.textContent = gameName || '게임 선택';
+    sBtn.classList.toggle('empty', !gameName);
+    sBtn.setAttribute('aria-label', gameName ? `게임 이름 변경 (현재 ${gameName})` : '게임 이름 고르기');
+  }
+  const pBtn = document.getElementById('playGameBtn');
+  if (pBtn) {
+    const nm = pBtn.querySelector('.pgp-name');
+    if (nm) nm.textContent = gameName || '고르기';
+    pBtn.classList.toggle('empty', !gameName);
+    pBtn.setAttribute('aria-label', gameName ? `게임 이름 변경 (현재 ${gameName})` : '게임 이름 고르기');
+  }
+}
+function applyGameChoice(name, recSec) {
+  const clean = String(name == null ? '' : name).trim().slice(0, 16);
+  gameName = clean;
+  ls.set('bgt.game', gameName);
+  if (typeof recSec === 'number' && Number.isFinite(recSec)) {
+    limitSec = Math.min(300, Math.max(10, recSec));
+    ls.set('bgt.sec', String(limitSec));
+  }
+  renderSetup();
+  renderGameButtons();
+  closeGamePicker();
+  if (typeof recSec === 'number') toast(`${gameName} · 제한 시간 ${limitSec}초로 바꿨어요`, 1800);
+  else toast(gameName ? `게임: ${gameName} · 제한 시간은 그대로` : '게임 이름을 비웠어요', 1600);
+}
+const LOCK_CLOSED_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.4"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const LOCK_OPEN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.4"/><path d="M8 11V8a4 4 0 0 1 7.5-1.9"/></svg>';
+function renderGamePicker() {
+  const list = document.getElementById('gpList');
+  if (!list) return;
+  const rowHtml = g => {
+    const sel = g.name === gameName;
+    const lockLbl = g.locked ? `${g.name} 잠금 해제` : `${g.name} 잠금`;
+    return `<div class="gp-row" data-gid="${escHtml(g.id)}">
+      <button type="button" class="gp-item ${sel ? 'sel' : ''}" data-gname="${escHtml(g.name)}" data-gsec="${g.sec}" aria-pressed="${sel ? 'true' : 'false'}"><span class="gp-gname">${escHtml(g.name)}</span><span class="gp-gsec">${g.sec}초</span></button>
+      <button type="button" class="gp-lock ${g.locked ? 'locked' : ''}" data-gid="${escHtml(g.id)}" aria-pressed="${g.locked ? 'true' : 'false'}" aria-label="${escHtml(lockLbl)}" title="${g.locked ? '잠금 해제' : '잠금'}">${g.locked ? LOCK_CLOSED_SVG : LOCK_OPEN_SVG}</button>
+      <button type="button" class="gp-del" data-gid="${escHtml(g.id)}" aria-label="${escHtml(g.name)} 삭제"${g.locked ? ' disabled' : ''}>삭제</button>
+    </div>`;
+  };
+  const defs = games.filter(g => !g.custom).slice().sort((a, b) => a.sec - b.sec);
+  const customs = games.filter(g => g.custom);
+  const secs = Array.from(new Set(defs.map(g => g.sec))).sort((a, b) => a - b);
+  let html = '';
+  secs.forEach(sec => {
+    html += `<div class="gp-grp">${sec}초</div>` + defs.filter(g => g.sec === sec).map(rowHtml).join('');
+  });
+  if (customs.length) html += `<div class="gp-grp">직접 추가한 게임</div>` + customs.map(rowHtml).join('');
+  if (!games.length) html = `<div class="gp-empty">게임이 없어요.<br>아래에서 새 게임을 추가하거나 '기본 목록 복원'을 눌러 주세요.</div>`;
+  list.innerHTML = html;
+  list.querySelectorAll('.gp-item').forEach(b => {
+    b.onclick = () => applyGameChoice(b.dataset.gname, Number(b.dataset.gsec));
+  });
+  list.querySelectorAll('.gp-lock').forEach(b => {
+    b.onclick = () => toggleGameLock(b.dataset.gid);
+  });
+  list.querySelectorAll('.gp-del').forEach(b => {
+    b.onclick = () => deleteGameById(b.dataset.gid);
+  });
+  const inp = document.getElementById('gpCustomInput');
+  if (inp) inp.value = gameName;
+  list.scrollTop = 0;
+  resetGpRestore();
+}
+function toggleGameLock(id) {
+  const g = games.find(x => x.id === id);
+  if (!g) return;
+  g.locked = !g.locked;
+  saveGames();
+  renderGamePicker();
+  toast(g.locked ? `${g.name} 잠금` : `${g.name} 잠금 해제 · 이제 삭제할 수 있어요`, 1500);
+}
+function deleteGameById(id) {
+  const i = games.findIndex(x => x.id === id);
+  if (i < 0) return;
+  const g = games[i];
+  if (g.locked) { toast('잠긴 게임은 자물쇠를 풀어야 삭제돼요', 1600); return; }
+  games.splice(i, 1);
+  saveGames();
+  if (gameName === g.name) { gameName = ''; ls.set('bgt.game', ''); renderSetup(); }
+  renderGamePicker();
+  toast(`${g.name} 삭제`, 1400);
+}
+function addCustomGame() {
+  const inp = document.getElementById('gpCustomInput');
+  const secInp = document.getElementById('gpSecInput');
+  const name = String(inp ? inp.value : '').trim().slice(0, 16);
+  const secRaw = secInp ? String(secInp.value).trim() : '';
+  if (!name) { toast('게임 이름을 입력해 주세요', 1600); return; }
+  const exist = games.find(g => g.name === name);
+  if (exist) { applyGameChoice(exist.name, exist.sec); return; }
+  const hasSec = secRaw !== '' && Number.isFinite(Number(secRaw));
+  const sec = hasSec ? Math.min(GAME_SEC_MAX, Math.max(GAME_SEC_MIN, Math.round(Number(secRaw)))) : limitSec;
+  games.push({ id: 'c:' + Date.now() + ':' + Math.floor(Math.random() * 1000), name, sec, locked: false, custom: true });
+  saveGames();
+  renderGamePicker();
+  applyGameChoice(name, hasSec ? sec : null);   // 초를 비우면 제한 시간은 그대로
+}
+let gpRestoreArmed = false;
+let gpRestoreTimer = null;
+function resetGpRestore() {
+  gpRestoreArmed = false;
+  clearTimeout(gpRestoreTimer);
+  const b = document.getElementById('gpRestoreBtn');
+  if (b) { b.classList.remove('arming'); b.textContent = '기본 목록 복원'; }
+}
+function restoreDefaultGames() {
+  const customs = games.filter(g => g.custom);
+  games = makeDefaultGames().concat(customs);
+  saveGames();
+  renderGamePicker();
+  toast('기본 게임 목록을 복원했어요', 1700);
+}
+function openGamePicker() {
+  renderGamePicker();
+  const secInp = document.getElementById('gpSecInput');
+  if (secInp) secInp.value = '';
+  const o = document.getElementById('gpOverlay');
+  if (o) o.hidden = false;
+}
+function closeGamePicker() {
+  const o = document.getElementById('gpOverlay');
+  if (o) o.hidden = true;
+  resetGpRestore();
+}
+document.getElementById('setupGameBtn').onclick = openGamePicker;
+document.getElementById('playGameBtn').onclick = openGamePicker;
+document.getElementById('gpCloseBtn').onclick = closeGamePicker;
+document.getElementById('gpOverlay').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeGamePicker(); });
+document.getElementById('gpCustomBtn').onclick = addCustomGame;
+document.getElementById('gpCustomInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); document.getElementById('gpCustomBtn').click(); }
+});
+document.getElementById('gpSecInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); document.getElementById('gpCustomBtn').click(); }
+});
+document.getElementById('gpRestoreBtn').onclick = () => {
+  const b = document.getElementById('gpRestoreBtn');
+  if (!gpRestoreArmed) {
+    gpRestoreArmed = true;
+    b.classList.add('arming');
+    b.textContent = '한 번 더 탭';
+    clearTimeout(gpRestoreTimer);
+    gpRestoreTimer = setTimeout(resetGpRestore, 3000);
+    return;
+  }
+  restoreDefaultGames();
+};
+
+let recClearArmed = false;
+let recClearTimer = null;
+function resetRecClear() {
+  recClearArmed = false;
+  clearTimeout(recClearTimer);
+  const b = document.getElementById('recClearBtn');
+  if (b) { b.classList.remove('arming'); b.textContent = '전체 지우기'; }
+}
+function deleteRecordById(id) {
+  if (!id) return;
+  try { localStorage.removeItem(REC_PREFIX + id); } catch {}
+  renderRecords();
+  resetRecClear();
+  toast('기록 1건을 삭제했어요', 1500);
+}
+function renderRecords() {
+  const listEl = document.getElementById('recList');
+  const sumEl = document.getElementById('recSummary');
+  const clearBtn = document.getElementById('recClearBtn');
+  const recs = listRecords().slice(0, REC_MAX);
+  if (sumEl) sumEl.textContent = recs.length ? `최근 ${recs.length}판 · 최대 ${REC_MAX}판 보관` : `게임이 끝나면 자동으로 쌓여요 · 최대 ${REC_MAX}판`;
+  if (clearBtn) clearBtn.hidden = recs.length === 0;
+  if (!listEl) return;
+  if (!recs.length) {
+    listEl.innerHTML = `<div class="rec-empty">아직 판 기록이 없어요.<br>게임이 끝나면 이곳에 자동으로 한 판씩 쌓여요.</div>`;
+    return;
+  }
+  listEl.innerHTML = recs.map(r => {
+    const cnt = Number(r.count) || (r.order ? r.order.length : 0);
+    const ranks = r.order.slice().sort((a, b) => a.rank - b.rank).map(o => {
+      const cls = (o.rank === 1 ? 'r1' : '') + (o.rank === cnt ? ' rl' : '');
+      return `<span class="rec-rk ${cls}"><b>${o.rank}등</b><i style="background:${escHtml(o.color)}"></i>${escHtml(o.name)}</span>`;
+    }).join('');
+    return `<div class="rec-row">
+      <div class="rec-main">
+        <div class="rec-top"><span class="rec-game${r.game ? '' : ' none'}">${escHtml(r.game || '게임 이름 없음')}</span><span class="rec-count">${cnt}인</span></div>
+        <div class="rec-date">${escHtml(fmtRecDate(r.at))}</div>
+        <div class="rec-ranks">${ranks}</div>
+      </div>
+      <button type="button" class="rec-del" data-rid="${escHtml(r.id)}" aria-label="이 기록 삭제">삭제</button>
+    </div>`;
+  }).join('');
+  listEl.querySelectorAll('.rec-del').forEach(b => {
+    b.onclick = () => deleteRecordById(b.dataset.rid);
+  });
+  listEl.scrollTop = 0;
+}
+function openRecords() {
+  resetRecClear();
+  renderRecords();
+  const o = document.getElementById('recOverlay');
+  if (o) o.hidden = false;
+}
+function closeRecords() {
+  const o = document.getElementById('recOverlay');
+  if (o) o.hidden = true;
+  resetRecClear();
+}
+document.getElementById('recOpenBtn').onclick = openRecords;
+document.getElementById('recCloseBtn').onclick = closeRecords;
+document.getElementById('recOverlay').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeRecords(); });
+document.getElementById('recClearBtn').onclick = () => {
+  const b = document.getElementById('recClearBtn');
+  if (!recClearArmed) {
+    recClearArmed = true;
+    b.classList.add('arming');
+    b.textContent = '한 번 더 탭';
+    clearTimeout(recClearTimer);
+    recClearTimer = setTimeout(resetRecClear, 3000);
+    return;
+  }
+  try {
+    const ks = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(REC_PREFIX)) ks.push(k); }
+    ks.forEach(k => { try { localStorage.removeItem(k); } catch {} });
+  } catch {}
+  resetRecClear();
+  renderRecords();
+  toast('판 기록을 모두 지웠어요', 1600);
+};
+
 document.getElementById('startBtn').onclick = () => {
   hideAdMobBanner();   // v1.2.0: 타이머(게임) 화면에서는 광고 즉시 숨김
   editingColorIdx = null;
@@ -3096,6 +3747,7 @@ document.getElementById('startBtn').onclick = () => {
   document.getElementById('playScreen').classList.add('on');
   lockWake();
   startTurnTimer();
+  statBeginTurn();
 };
 
 // v1.1: #tapZone 은 pointerdown 즉시 반응(하단 버튼·상단 칩은 #tapZone 밖), debounce 150ms
@@ -3144,6 +3796,7 @@ document.getElementById('pauseBtn').onclick = (e) => {
   e.stopPropagation();
   ensureAudio();
   paused = !paused;
+  if (paused) statPause(); else statResume();
   setPauseUI(paused);
   updatePlayUI();
 };
@@ -3163,8 +3816,13 @@ document.getElementById('resetTurnBtn').onclick = (e) => {
     clearWinBanner();
     stopLaugh();
     toast('전원 복원! 새 게임을 시작합니다', 1800);
+  } else {
+    // v16.0: 진행 중 시간 초기화도 새 판으로 — 장고 통계도 초기화
+    statReset();
+    roundId = Date.now();
   }
   startTurnTimer();
+  statBeginTurn();
 };
 
 /* v1.5.0: 선 배지를 탭하면 다음 플레이어로 변경 + 그 플레이어 차례로 타이머 리셋 */
@@ -3186,6 +3844,7 @@ document.getElementById('starterBadge').onclick = (e) => {
     paused = false;
     setPauseUI(false);
     startTurnTimer();
+    statBeginTurn();
   } else {
     updatePlayUI();
   }
@@ -3242,6 +3901,35 @@ function startFromSplash() {
 }
 splashBtnEl.onclick = startFromSplash;
 
+/* v1.5.0: Android 네이티브 스플래시 → HTML 스플래시 핸드오프.
+   MainActivity 가 SplashScreen.setKeepOnScreenCondition 으로 시스템 스플래시(배경색 #071629)를
+   붙잡고 있다가, HTML 오프닝 화면(30 버튼·문구)이 실제로 첫 프레임에 그려진 뒤에만 해제한다.
+   → 네이티브 스플래시에서 HTML 스플래시로 넘어갈 때 30 버튼의 크기·위치 점프 0px, 배경 깜빡임 0.
+   일반 브라우저·개인 미니앱에는 window.BgtNative 가 없으므로 아무 일도 일어나지 않는다. */
+(function nativeSplashHandoff() {
+  let sent = false;
+  function send() {
+    if (sent) return;
+    sent = true;
+    try {
+      if (window.BgtNative && typeof window.BgtNative.splashReady === 'function') window.BgtNative.splashReady();
+    } catch {}
+  }
+  function afterPaint() {
+    // 두 번의 rAF = 이미지 디코드·레이아웃이 끝난 첫 프레임이 실제로 그려진 다음
+    requestAnimationFrame(() => requestAnimationFrame(send));
+  }
+  function whenImagesDecoded() {
+    const imgs = Array.prototype.slice.call(document.querySelectorAll('#splashScreen img'));
+    const jobs = imgs.map((im) => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()));
+    Promise.all(jobs).then(afterPaint, afterPaint);
+  }
+  if (document.readyState === 'complete') whenImagesDecoded();
+  else window.addEventListener('load', whenImagesDecoded, { once: true });
+  // 안전장치: 이미지 디코드가 지연돼도(rAF 정지 등) 1초 뒤에는 반드시 해제 신호를 보낸다.
+  setTimeout(send, 1000);
+})();
+
 /* 숨김 테스트 훅 (UI 노출 없음) */
 window.__BGT_TEST__ = {
   get volumeLevel() { return volumeLevel; },
@@ -3260,6 +3948,12 @@ window.__BGT_TEST__ = {
   get lastPlaceIdx() { return lastPlaceIdx; },
   get mode() { return gameMode; },
   get modeSetting() { return modeSetting; },
+  get statMs() { return statMs.slice(0, playerCount); },
+  get statTurns() { return statTurns.slice(0, playerCount); },
+  get gameName() { return gameName; },
+  get shell() { return BGT_SHELL; },
+  get games() { return games.map(g => Object.assign({}, g)); },
+  get records() { return listRecords(); },
   get triggers() { return { fanfare: sfxTriggers.fanfare, laugh: sfxTriggers.laugh, finishMid: sfxTriggers.finishMid }; },
   get audioState() { return audioCtx ? audioCtx.state : 'none'; },
   get laughAudio() { const a = document.getElementById('laughAudio'); return a ? { paused: a.paused, currentTime: a.currentTime, volume: a.volume, duration: a.duration, error: a.error ? a.error.code : null } : null; }
